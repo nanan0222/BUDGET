@@ -1,0 +1,2996 @@
+html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>담백 가계부</title>
+
+  <!-- PWA 매니페스트 및 앱 아이콘 설정 -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#f5f1e8" id="meta-theme-color" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+  <style>
+    /* =========================================================================
+       1. THEME DESIGN TOKENS (6 CALM PAPER / MINIMALIST THEMES)
+       ========================================================================= */
+    :root, [data-theme="ivory"] {
+      --bg-outer: #ebe5d9;
+      --bg-app: #f5f1e8;
+      --bg-card: #fffdf9;
+      --bg-subtle: #f0ebe1;
+      --bg-input: #f8f5ee;
+      --border: #e4ddd0;
+      --text-main: #2c2825;
+      --text-sub: #6e675f;
+      --text-muted: #9a9288;
+      --accent: #5c5346;
+      --accent-hover: #463e34;
+      --accent-soft: #ebe4d8;
+      --accent-text-on: #fffdf9;
+      --income: #387a62;
+      --expense: #be5a4a;
+      --warn: #c4842d;
+      --danger: #c94a4a;
+      --shadow: 0 2px 10px rgba(44, 40, 37, 0.04);
+    }
+
+    [data-theme="sage"] {
+      --bg-outer: #dde5de;
+      --bg-app: #edf2ed;
+      --bg-card: #f9fbf9;
+      --bg-subtle: #e4ece5;
+      --bg-input: #f2f6f2;
+      --border: #d5e0d7;
+      --text-main: #232d26;
+      --text-sub: #58695d;
+      --text-muted: #849488;
+      --accent: #486656;
+      --accent-hover: #385143;
+      --accent-soft: #dce8e0;
+      --accent-text-on: #ffffff;
+      --income: #2f7a5f;
+      --expense: #bf5b4b;
+      --warn: #c2852f;
+      --danger: #c94a4a;
+      --shadow: 0 2px 10px rgba(35, 45, 38, 0.04);
+    }
+
+    [data-theme="stone"] {
+      --bg-outer: #e2e2df;
+      --bg-app: #f1f1ee;
+      --bg-card: #ffffff;
+      --bg-subtle: #e9e9e5;
+      --bg-input: #f6f6f4;
+      --border: #dfdfd9;
+      --text-main: #222325;
+      --text-sub: #64666a;
+      --text-muted: #94969a;
+      --accent: #3f4852;
+      --accent-hover: #2c333a;
+      --accent-soft: #e4e7ea;
+      --accent-text-on: #ffffff;
+      --income: #2f7d65;
+      --expense: #c2594a;
+      --warn: #c4842d;
+      --danger: #c94a4a;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    [data-theme="sand"] {
+      --bg-outer: #e5d8c8;
+      --bg-app: #f2e8dc;
+      --bg-card: #fcf8f3;
+      --bg-subtle: #eadecf;
+      --bg-input: #f6efe6;
+      --border: #dfd0be;
+      --text-main: #30261e;
+      --text-sub: #736355;
+      --text-muted: #9e8e7f;
+      --accent: #8f5d43;
+      --accent-hover: #754a34;
+      --accent-soft: #ead9cd;
+      --accent-text-on: #ffffff;
+      --income: #387a62;
+      --expense: #bd5342;
+      --warn: #c4842d;
+      --danger: #c94a4a;
+      --shadow: 0 2px 10px rgba(48, 38, 30, 0.04);
+    }
+
+    [data-theme="lavender"] {
+      --bg-outer: #e2dfea;
+      --bg-app: #f0eef5;
+      --bg-card: #fbfafc;
+      --bg-subtle: #e7e4ef;
+      --bg-input: #f5f3f9;
+      --border: #dcd8e6;
+      --text-main: #282530;
+      --text-sub: #666173;
+      --text-muted: #9590a3;
+      --accent: #5e5478;
+      --accent-hover: #49415e;
+      --accent-soft: #e4e0ee;
+      --accent-text-on: #ffffff;
+      --income: #357c66;
+      --expense: #c25858;
+      --warn: #c4842d;
+      --danger: #c94a4a;
+      --shadow: 0 2px 10px rgba(40, 37, 48, 0.04);
+    }
+
+    [data-theme="charcoal"] {
+      --bg-outer: #141517;
+      --bg-app: #1c1e21;
+      --bg-card: #25282c;
+      --bg-subtle: #2e3238;
+      --bg-input: #1f2125;
+      --border: #353940;
+      --text-main: #eceef0;
+      --text-sub: #a6abb3;
+      --text-muted: #767c85;
+      --accent: #8ea49a;
+      --accent-hover: #a3b8ae;
+      --accent-soft: #2e3834;
+      --accent-text-on: #16181a;
+      --income: #63b597;
+      --expense: #e07a6b;
+      --warn: #e0a653;
+      --danger: #e06363;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    /* =========================================================================
+       2. BASE RESET & LAYOUT
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overscroll-behavior-y: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    .app-shell {
+      background-color: var(--bg-app);
+      min-height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 36px rgba(0, 0, 0, 0.08);
+      padding-bottom: 76px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 14px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* =========================================================================
+       3. REUSABLE UI PRIMITIVES
+       ========================================================================= */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card-compact {
+      padding: 12px 14px;
+    }
+
+    .row { display: flex; align-items: center; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .col { display: flex; flex-direction: column; }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+
+    .text-xs { font-size: 11px; }
+    .text-sm { font-size: 13px; }
+    .text-base { font-size: 15px; }
+    .text-lg { font-size: 18px; }
+    .text-xl { font-size: 22px; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .text-sub { color: var(--text-sub); }
+    .text-muted { color: var(--text-muted); }
+    .text-income { color: var(--income); }
+    .text-expense { color: var(--expense); }
+    .text-warn { color: var(--warn); }
+    .text-danger { color: var(--danger); }
+    .text-accent { color: var(--accent); }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+
+    /* Inputs & Buttons */
+    .input, .select, .textarea {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+    }
+    .textarea {
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: opacity 0.15s ease, transform 0.1s ease, background-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-text-on);
+    }
+    .btn-primary:hover { background-color: var(--accent-hover); }
+    .btn-soft {
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+    }
+    .btn-outline {
+      background-color: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+    .btn-danger-soft {
+      background-color: rgba(201, 74, 74, 0.12);
+      color: var(--danger);
+    }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+    .btn-full { width: 100%; }
+
+    /* Segmented Control */
+    .segmented {
+      display: flex;
+      background-color: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 12px;
+      gap: 3px;
+    }
+    .segmented button {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-sub);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .segmented button.active {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background-color: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background-color: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .progress-fill.warn { background-color: var(--warn); }
+    .progress-fill.danger { background-color: var(--danger); }
+
+    /* Badge */
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      background-color: var(--bg-subtle);
+      color: var(--text-sub);
+    }
+    .badge.ok { background-color: rgba(56, 122, 98, 0.14); color: var(--income); }
+    .badge.warn { background-color: rgba(196, 132, 45, 0.16); color: var(--warn); }
+
+    /* Toggle Switch */
+    .switch {
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background-color: var(--border);
+      padding: 2px;
+      position: relative;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+    .switch.on { background-color: var(--accent); }
+    .switch-knob {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease;
+    }
+    .switch.on .switch-knob { transform: translateX(20px); }
+
+    /* =========================================================================
+       4. QUICK ENTRY PANEL & CATEGORY CHIPS
+       ========================================================================= */
+    .type-pill {
+      padding: 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      background-color: var(--bg-input);
+    }
+    .type-pill.active-expense {
+      border-color: var(--expense);
+      color: var(--expense);
+      background-color: rgba(190, 90, 74, 0.08);
+    }
+    .type-pill.active-income {
+      border-color: var(--income);
+      color: var(--income);
+      background-color: rgba(56, 122, 98, 0.08);
+    }
+    .type-pill.active-transfer {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .cat-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 2px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-input);
+      color: var(--text-sub);
+      gap: 2px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .cat-chip.active {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+    .cat-chip .cat-icon { font-size: 16px; line-height: 1.1; }
+    .cat-chip .cat-label { font-size: 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .amount-input-wrap {
+      position: relative;
+    }
+    .amount-input-wrap input {
+      font-size: 20px;
+      font-weight: 700;
+      padding: 10px 34px 10px 14px;
+    }
+    .amount-unit {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .quick-add-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .quick-add-btn {
+      flex: 1;
+      padding: 5px 0;
+      border-radius: 8px;
+      background-color: var(--bg-subtle);
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       5. CALENDAR & TRANSACTION LIST
+       ========================================================================= */
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+    }
+    .cal-cell {
+      min-height: 52px;
+      padding: 4px 2px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 1px;
+    }
+    .cal-cell.selected {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .cal-day-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .cal-day-num.today {
+      background-color: var(--accent);
+      color: var(--accent-text-on);
+      font-weight: 700;
+    }
+    .cal-amt {
+      font-size: 9px;
+      line-height: 1.15;
+      font-weight: 600;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 6px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      border-radius: 10px;
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-item:active { background-color: var(--bg-subtle); }
+    .tx-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background-color: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       6. BOTTOM NAVIGATION
+       ========================================================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background-color: var(--bg-card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 500;
+      min-width: 0;
+      transition: color 0.15s ease;
+    }
+    .nav-btn.active {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .nav-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    /* Cover / Home Styles */
+    .cover-header {
+      padding: 10px 4px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cover-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      font-weight: 500;
+    }
+    .cover-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+    .home-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 4px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .mini-row:last-child { border-bottom: none; }
+    .mini-row:active { background-color: var(--bg-subtle); border-radius: 8px; }
+
+    /* Modals & Overlays */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.42);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 0;
+    }
+    @media (min-width: 520px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88dvh;
+      background-color: var(--bg-card);
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -6px 30px rgba(0, 0, 0, 0.16);
+    }
+    @media (min-width: 520px) {
+      .modal-sheet { border-radius: 22px; }
+    }
+    .modal-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-body {
+      padding: 16px 18px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toast-root {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 70;
+      pointer-events: none;
+    }
+    .toast {
+      background-color: var(--text-main);
+      color: var(--bg-card);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    }
+    .toast.error { background-color: var(--danger); color: #ffffff; }
+    .toast.success { background-color: var(--income); color: #ffffff; }
+
+    .upload-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 14px;
+      padding: 20px 14px;
+      text-align: center;
+      background-color: var(--bg-input);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .pin-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-app);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .pin-overlay.hidden { display: none; }
+    .pin-dots {
+      display: flex;
+      gap: 14px;
+      margin: 20px 0 28px;
+    }
+    .pin-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .pin-dot.filled {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 76px);
+      gap: 12px;
+    }
+    .pin-key {
+      height: 54px;
+      border-radius: 14px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .pin-key.empty { visibility: hidden; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main id="main-content" class="main-content"></main>
+    <nav id="bottom-nav" class="bottom-nav"></nav>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root"></div>
+
+  <!-- 4-Digit PIN Overlay -->
+  <div id="pin-overlay" class="pin-overlay hidden">
+    <h2 id="pin-title" class="text-lg font-bold">비밀번호 입력</h2>
+    <p id="pin-subtitle" class="text-xs text-sub" style="margin-top:4px;">4자리 숫자를 입력해 주세요</p>
+    <div id="pin-dots" class="pin-dots">
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+    </div>
+    <div id="pin-keypad" class="pin-keypad"></div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. CONSTANTS, THEMES, CATEGORIES & MENU DEFINITIONS
+     * =========================================================================
+     */
+    const THEMES = [
+      { id: 'ivory', name: '웜 아이보리', bg: '#f5f1e8', accent: '#5c5346' },
+      { id: 'sage', name: '소프트 세이지', bg: '#edf2ed', accent: '#486656' },
+      { id: 'stone', name: '캄 스톤', bg: '#f1f1ee', accent: '#3f4852' },
+      { id: 'sand', name: '샌드 베이지', bg: '#f2e8dc', accent: '#8f5d43' },
+      { id: 'lavender', name: '미스트 라벤더', bg: '#f0eef5', accent: '#5e5478' },
+      { id: 'charcoal', name: '다크 차콜', bg: '#1c1e21', accent: '#8ea49a' }
+    ];
+
+    const MENU_ITEMS = [
+      {
+        id: 'home',
+        label: '홈',
+        hideable: false,
+        icon: '<svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.126 1.126 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>'
+      },
+      {
+        id: 'ledger',
+        label: '내역',
+        hideable: true,
+        icon: '<svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>'
+      },
+      {
+        id: 'stats',
+        label: '통계',
+        hideable: true,
+        icon: '<svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z"/></svg>'
+      },
+      {
+        id: 'assets',
+        label: '자산',
+        hideable: true,
+        icon: '<svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/></svg>'
+      },
+      {
+        id: 'fixed',
+        label: '고정비',
+        hideable: true,
+        icon: '<svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>'
+      },
+      {
+        id: 'settings',
+        label: '설정',
+        hideable: false,
+        icon: '<svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>'
+      }
+    ];
+
+    const EXPENSE_CATEGORIES = [
+      { id: '식비', icon: '🍽️', color: '#be5a4a' },
+      { id: '카페·간식', icon: '☕', color: '#b5844c' },
+      { id: '교통·차량', icon: '🚇', color: '#4c7060' },
+      { id: '생활·마트', icon: '🛒', color: '#567687' },
+      { id: '쇼핑', icon: '🛍️', color: '#87688a' },
+      { id: '주거·통신', icon: '🏠', color: '#556170' },
+      { id: '의료·건강', icon: '💊', color: '#56856f' },
+      { id: '문화·여가', icon: '🎬', color: '#9e6b56' },
+      { id: '구독·고정', icon: '🔄', color: '#737982' },
+      { id: '기타', icon: '📌', color: '#8f969e' }
+    ];
+
+    const INCOME_CATEGORIES = [
+      { id: '급여', icon: '💼', color: '#387a62' },
+      { id: '부수입', icon: '✨', color: '#4c7060' },
+      { id: '용돈', icon: '🎁', color: '#567687' },
+      { id: '금융수입', icon: '📈', color: '#556170' },
+      { id: '기타수입', icon: '💰', color: '#7d756d' }
+    ];
+
+    const ACCOUNT_GROUPS = {
+      cash: { label: '현금', isLiability: false },
+      bank: { label: '입출금·예적금', isLiability: false },
+      card: { label: '신용카드 (결제예정)', isLiability: true },
+      invest: { label: '투자·저축', isLiability: false }
+    };
+
+    const KEYWORD_RULES = [
+      { cat: '카페·간식', words: ['스타벅스', '투썸', '메가커피', '컴포즈', '이디야', '할리스', '빽다방', '카페', '커피', '베이커리', '파리바게뜨', '뚜레쥬르', '던킨', '배스킨'] },
+      { cat: '식비', words: ['배달의민족', '쿠팡이츠', '요기요', '김밥', '국밥', '식당', '치킨', '피자', '버거', '맥도날드', '롯데리아', '서브웨이', '한식', '중식', '일식', '포차', '고기', '라멘', '우동'] },
+      { cat: '교통·차량', words: ['티머니', '카카오T', '택시', '코레일', 'SRT', '버스', '지하철', '주유소', 'SK에너지', 'GS칼텍스', '하이패스', '주차장', '쏘카'] },
+      { cat: '생활·마트', words: ['이마트', '홈플러스', '롯데마트', '코스트코', '다이소', '올리브영', 'CU', 'GS25', '세븐일레븐', '이마트24', '편의점', '마트', '슈퍼', '쿠팡', '컬리'] },
+      { cat: '쇼핑', words: ['무신사', '지그재그', '에이블리', '유니클로', '자라', 'H&M', '백화점', '아울렛', '나이키', '네이버페이', '29CM', '오늘의집'] },
+      { cat: '주거·통신', words: ['SKT', 'KT', 'LG U+', '알뜰폰', '관리비', '한국전력', '도시가스', '수도', '월세', '인터넷'] },
+      { cat: '의료·건강', words: ['약국', '병원', '의원', '치과', '한의원', '안과', '피부과', '헬스', '필라테스'] },
+      { cat: '문화·여가', words: ['CGV', '롯데시네마', '메가박스', '교보문고', '알라딘', '예스24', '인터파크', '야놀자', '여기어때', '노래방'] },
+      { cat: '구독·고정', words: ['넷플릭스', '유튜브', '스포티파이', '멜론', '티빙', '웨이브', '쿠팡와우', '애플', '구글', '챗GPT', '아이클라우드'] }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. INDEXEDDB STORAGE LAYER
+     * =========================================================================
+     */
+    const DB_NAME = 'DambaekLedgerDB';
+    const DB_VERSION = 1;
+    let db = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          ['transactions', 'accounts', 'budgets', 'fixedItems'].forEach(store => {
+            if (!d.objectStoreNames.contains(store)) {
+              d.createObjectStore(store, { keyPath: 'id' });
+            }
+          });
+          if (!d.objectStoreNames.contains('settings')) {
+            d.createObjectStore('settings', { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function dbGetAll(store) {
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(store, 'readonly').objectStore(store).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPut(store, item) {
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(store, 'readwrite').objectStore(store).put(item);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbDelete(store, key) {
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(store, 'readwrite').objectStore(store).delete(key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbClear(store) {
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(store, 'readwrite').objectStore(store).clear();
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 3. APPLICATION STATE & HELPERS
+     * =========================================================================
+     */
+    const today = new Date();
+    const state = {
+      activeTab: 'home',
+      currentYear: today.getFullYear(),
+      currentMonth: today.getMonth() + 1,
+      selectedDate: formatDateISO(today),
+      ledgerView: 'calendar', // 'calendar' | 'list'
+      searchQuery: '',
+      filterType: 'all',
+      filterCategory: 'all',
+
+      // Inline Quick Entry Panel state
+      quickOpen: true,
+      quickMode: 'manual', // 'manual' | 'sms' | 'image'
+      quickForm: {
+        type: 'expense',
+        amount: '',
+        category: '식비',
+        date: formatDateISO(today),
+        accountId: '',
+        toAccountId: '',
+        merchant: '',
+        memo: ''
+      },
+      smsDraft: '',
+      aiExtractedItems: [],
+      aiLoading: false,
+
+      // Persisted Data
+      transactions: [],
+      accounts: [],
+      budgets: [],
+      fixedItems: [],
+      settings: {
+        coverTitle: '가계부',
+        theme: 'ivory',
+        pinEnabled: false,
+        pinCode: '',
+        hiddenMenus: []
+      }
+    };
+
+    function formatKoreanToday(d) {
+      const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+      return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${days[d.getDay()]}`;
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function formatDateISO(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatKRW(num) {
+      return Math.round(Number(num) || 0).toLocaleString('ko-KR') + '원';
+    }
+
+    function formatCompactKRW(num) {
+      const n = Math.abs(Math.round(Number(num) || 0));
+      if (n >= 10000) {
+        const man = n / 10000;
+        return (Number.isInteger(man) ? man : man.toFixed(1)) + '만';
+      }
+      return n.toLocaleString('ko-KR');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getCategoryMeta(catId, type = 'expense') {
+      if (type === 'transfer') return { id: '이체', icon: '↔️', color: '#64748b' };
+      const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      return list.find(c => c.id === catId) || { id: catId || '기타', icon: '📌', color: '#8f969e' };
+    }
+
+    function guessCategory(text) {
+      if (!text) return '기타';
+      const lower = text.toLowerCase();
+      for (const rule of KEYWORD_RULES) {
+        if (rule.words.some(w => lower.includes(w.toLowerCase()))) return rule.cat;
+      }
+      return '기타';
+    }
+
+    function applyTheme(themeId) {
+      const valid = THEMES.find(t => t.id === themeId) || THEMES[0];
+      document.documentElement.setAttribute('data-theme', valid.id);
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', valid.bg);
+    }
+
+    function showToast(msg, type = 'info') {
+      const root = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 250);
+      }, 2400);
+    }
+
+    function showConfirmModal(title, message, onConfirm, confirmLabel = '확인', isDanger = false) {
+      const root = document.getElementById('modal-root');
+      const wrap = document.createElement('div');
+      wrap.className = 'modal-backdrop';
+      wrap.innerHTML = `
+        <div class="modal-sheet" style="max-width:360px; border-radius:20px; margin:16px;">
+          <div class="modal-body">
+            <div class="text-base font-bold">${escapeHtml(title)}</div>
+            <div class="text-xs text-sub">${escapeHtml(message)}</div>
+            <div class="grid-2" style="margin-top:6px;">
+              <button id="cfm-cancel" class="btn btn-soft">취소</button>
+              <button id="cfm-ok" class="btn ${isDanger ? 'btn-danger-soft' : 'btn-primary'}">${escapeHtml(confirmLabel)}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      root.appendChild(wrap);
+      wrap.querySelector('#cfm-cancel').onclick = () => wrap.remove();
+      wrap.querySelector('#cfm-ok').onclick = async () => { wrap.remove(); await onConfirm(); };
+    }
+
+    /**
+     * =========================================================================
+     * 4. INITIAL SEEDING & DATA LOAD
+     * =========================================================================
+     */
+    async function seedInitialDataIfNeeded() {
+      const settingsList = await dbGetAll('settings');
+      if (settingsList.find(s => s.key === 'seeded')?.value) return;
+
+      const y = today.getFullYear();
+      const m = String(today.getMonth() + 1).padStart(2, '0');
+      const prev = new Date(y, today.getMonth() - 1, 15);
+      const py = prev.getFullYear();
+      const pm = String(prev.getMonth() + 1).padStart(2, '0');
+
+      const sampleAccounts = [
+        { id: 'acc_bank1', name: '토스뱅크 주거래', group: 'bank', initialBalance: 3250000 },
+        { id: 'acc_bank2', name: '카카오뱅크 적금', group: 'bank', initialBalance: 5400000 },
+        { id: 'acc_card1', name: '신한카드 Mr.Life', group: 'card', initialBalance: 0 },
+        { id: 'acc_card2', name: '현대카드 ZERO', group: 'card', initialBalance: 0 },
+        { id: 'acc_cash1', name: '지갑 현금', group: 'cash', initialBalance: 85000 },
+        { id: 'acc_inv1', name: '삼성증권 ISA', group: 'invest', initialBalance: 4800000 }
+      ];
+
+      const sampleTxs = [
+        { id: uid(), type: 'income', amount: 3450000, date: `${y}-${m}-01`, category: '급여', accountId: 'acc_bank1', toAccountId: '', merchant: '월급 입금', memo: '' },
+        { id: uid(), type: 'transfer', amount: 500000, date: `${y}-${m}-01`, category: '이체', accountId: 'acc_bank1', toAccountId: 'acc_bank2', merchant: '정기적금 자동이체', memo: '' },
+        { id: uid(), type: 'expense', amount: 5800, date: `${y}-${m}-02`, category: '카페·간식', accountId: 'acc_card1', toAccountId: '', merchant: '스타벅스', memo: '아메리카노' },
+        { id: uid(), type: 'expense', amount: 42500, date: `${y}-${m}-02`, category: '생활·마트', accountId: 'acc_card1', toAccountId: '', merchant: '이마트 트레이더스', memo: '장보기' },
+        { id: uid(), type: 'expense', amount: 14500, date: `${y}-${m}-03`, category: '식비', accountId: 'acc_card2', toAccountId: '', merchant: '광화문 국밥', memo: '점심' },
+        { id: uid(), type: 'expense', amount: 65000, date: `${y}-${m}-04`, category: '교통·차량', accountId: 'acc_card1', toAccountId: '', merchant: '기후동행카드', memo: '' },
+        { id: uid(), type: 'income', amount: 3400000, date: `${py}-${pm}-01`, category: '급여', accountId: 'acc_bank1', toAccountId: '', merchant: '지난달 급여', memo: '' },
+        { id: uid(), type: 'expense', amount: 1420000, date: `${py}-${pm}-18`, category: '식비', accountId: 'acc_card1', toAccountId: '', merchant: '지난달 생활비', memo: '' }
+      ];
+
+      const sampleBudgets = [
+        { id: '_TOTAL_', amount: 1500000 },
+        { id: '식비', amount: 450000 },
+        { id: '카페·간식', amount: 120000 },
+        { id: '교통·차량', amount: 120000 },
+        { id: '생활·마트', amount: 250000 }
+      ];
+
+      const sampleFixed = [
+        { id: uid(), name: '아파트 관리비', amount: 185000, dayOfMonth: 10, category: '주거·통신', accountId: 'acc_bank1', isInstallment: false, totalMonths: 0, currentMonth: 0, lastLoggedMonth: '' },
+        { id: uid(), name: 'SKT 통신요금', amount: 59000, dayOfMonth: 15, category: '주거·통신', accountId: 'acc_card1', isInstallment: false, totalMonths: 0, currentMonth: 0, lastLoggedMonth: '' },
+        { id: uid(), name: '유튜브 프리미엄', amount: 14900, dayOfMonth: 20, category: '구독·고정', accountId: 'acc_card2', isInstallment: false, totalMonths: 0, currentMonth: 0, lastLoggedMonth: '' },
+        { id: uid(), name: '노트북 무이자 할부', amount: 165000, dayOfMonth: 25, category: '쇼핑', accountId: 'acc_card1', isInstallment: true, totalMonths: 12, currentMonth: 4, lastLoggedMonth: '' }
+      ];
+
+      for (const a of sampleAccounts) await dbPut('accounts', a);
+      for (const t of sampleTxs) await dbPut('transactions', t);
+      for (const b of sampleBudgets) await dbPut('budgets', b);
+      for (const f of sampleFixed) await dbPut('fixedItems', f);
+      await dbPut('settings', { key: 'coverTitle', value: '가계부' });
+      await dbPut('settings', { key: 'theme', value: 'ivory' });
+      await dbPut('settings', { key: 'pinEnabled', value: false });
+      await dbPut('settings', { key: 'pinCode', value: '' });
+      await dbPut('settings', { key: 'hiddenMenus', value: [] });
+      await dbPut('settings', { key: 'seeded', value: true });
+    }
+
+    async function loadAllData() {
+      state.transactions = await dbGetAll('transactions');
+      state.accounts = await dbGetAll('accounts');
+      state.budgets = await dbGetAll('budgets');
+      state.fixedItems = await dbGetAll('fixedItems');
+      const settingsList = await dbGetAll('settings');
+      settingsList.forEach(s => { state.settings[s.key] = s.value; });
+      if (!Array.isArray(state.settings.hiddenMenus)) state.settings.hiddenMenus = [];
+
+      // Ensure quick form has valid default accounts
+      if (!state.quickForm.accountId || !state.accounts.some(a => a.id === state.quickForm.accountId)) {
+        state.quickForm.accountId = state.accounts[0]?.id || '';
+      }
+      if (!state.quickForm.toAccountId || !state.accounts.some(a => a.id === state.quickForm.toAccountId)) {
+        state.quickForm.toAccountId = state.accounts[1]?.id || state.accounts[0]?.id || '';
+      }
+      applyTheme(state.settings.theme);
+    }
+
+    /**
+     * =========================================================================
+     * 5. CALCULATIONS (DOUBLE-ENTRY BALANCES & MONTHLY SUMMARY)
+     * =========================================================================
+     */
+    function computeAccountBalances() {
+      const map = {};
+      state.accounts.forEach(acc => { map[acc.id] = Number(acc.initialBalance) || 0; });
+
+      state.transactions.forEach(tx => {
+        const amt = Number(tx.amount) || 0;
+        const fromAcc = state.accounts.find(a => a.id === tx.accountId);
+        const toAcc = state.accounts.find(a => a.id === tx.toAccountId);
+
+        if (tx.type === 'income' && fromAcc) {
+          map[fromAcc.id] += (fromAcc.group === 'card' ? -amt : amt);
+        } else if (tx.type === 'expense' && fromAcc) {
+          map[fromAcc.id] += (fromAcc.group === 'card' ? amt : -amt);
+        } else if (tx.type === 'transfer') {
+          if (fromAcc) map[fromAcc.id] += (fromAcc.group === 'card' ? amt : -amt);
+          if (toAcc) map[toAcc.id] += (toAcc.group === 'card' ? -amt : amt);
+        }
+      });
+      return map;
+    }
+
+    function getMonthTransactions(year, month) {
+      const prefix = `${year}-${String(month).padStart(2, '0')}`;
+      return state.transactions
+        .filter(t => t.date && t.date.startsWith(prefix))
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+    }
+
+    function getMonthSummary(year, month) {
+      const txs = getMonthTransactions(year, month);
+      let income = 0, expense = 0;
+      txs.forEach(t => {
+        if (t.type === 'income') income += Number(t.amount) || 0;
+        else if (t.type === 'expense') expense += Number(t.amount) || 0;
+      });
+      return { income, expense, net: income - expense, txs };
+    }
+
+    function getBudgetAmount(id) {
+      return Number(state.budgets.find(b => b.id === id)?.amount) || 0;
+    }
+
+    /**
+     * =========================================================================
+     * 6. NAVIGATION & ROUTER (WITH MENU HIDE SUPPORT)
+     * =========================================================================
+     */
+    function getVisibleMenus() {
+      const hidden = state.settings.hiddenMenus || [];
+      return MENU_ITEMS.filter(m => !m.hideable || !hidden.includes(m.id));
+    }
+
+    function renderBottomNav() {
+      const nav = document.getElementById('bottom-nav');
+      const visible = getVisibleMenus();
+      if (!visible.some(m => m.id === state.activeTab)) {
+        state.activeTab = visible[0]?.id || 'settings';
+      }
+
+      nav.innerHTML = visible.map(m => `
+        <button data-tab="${m.id}" class="nav-btn ${state.activeTab === m.id ? 'active' : ''}">
+          ${m.icon}
+          <span>${m.label}</span>
+        </button>
+      `).join('');
+
+      nav.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.onclick = () => {
+          state.activeTab = btn.dataset.tab;
+          render();
+        };
+      });
+    }
+
+    function render() {
+      renderBottomNav();
+      const main = document.getElementById('main-content');
+      if (state.activeTab === 'home') renderHomeTab(main);
+      else if (state.activeTab === 'ledger') renderLedgerTab(main);
+      else if (state.activeTab === 'stats') renderStatsTab(main);
+      else if (state.activeTab === 'assets') renderAssetsTab(main);
+      else if (state.activeTab === 'fixed') renderFixedTab(main);
+      else renderSettingsTab(main);
+    }
+
+    /**
+     * =========================================================================
+     * 6-B. TAB 0: [홈] (COVER / MAIN PAGE)
+     * =========================================================================
+     */
+    function renderHomeTab(container) {
+      const { income, expense } = getMonthSummary(today.getFullYear(), today.getMonth() + 1);
+      const totalBudget = getBudgetAmount('_TOTAL_');
+      const budgetPct = totalBudget > 0 ? Math.round((expense / totalBudget) * 100) : 0;
+      const remainingBudget = totalBudget > 0 ? totalBudget - expense : 0;
+      const barCls = budgetPct >= 100 ? 'danger' : budgetPct >= 80 ? 'warn' : '';
+
+      // Compute Net Worth
+      const balances = computeAccountBalances();
+      let totalAssets = 0, totalLiabilities = 0;
+      state.accounts.forEach(acc => {
+        const bal = balances[acc.id] || 0;
+        if (acc.group === 'card') {
+          if (bal > 0) totalLiabilities += bal;
+          else totalAssets += Math.abs(bal);
+        } else {
+          totalAssets += bal;
+        }
+      });
+      const netWorth = totalAssets - totalLiabilities;
+
+      // Recent 3 transactions
+      const recentTxs = [...state.transactions]
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
+        .slice(0, 3);
+
+      // Upcoming fixed expenses (up to 2)
+      const curMonthKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+      const upcomingFixed = state.fixedItems
+        .filter(f => f.lastLoggedMonth !== curMonthKey)
+        .map(f => ({ ...f, diff: f.dayOfMonth - today.getDate() }))
+        .sort((a, b) => {
+          const aScore = a.diff >= 0 ? a.diff : a.diff + 100;
+          const bScore = b.diff >= 0 ? b.diff : b.diff + 100;
+          return aScore - bScore;
+        })
+        .slice(0, 2);
+
+      container.innerHTML = `
+        <!-- 1) Cover Header -->
+        <header class="cover-header">
+          <div class="cover-date">${formatKoreanToday(today)}</div>
+          <h1 class="cover-title">${escapeHtml(state.settings.coverTitle || '가계부')}</h1>
+        </header>
+
+        <!-- 2) Monthly Key Summary Card -->
+        <section class="card">
+          <div class="row-between" style="margin-bottom:4px;">
+            <span class="text-xs text-sub">${today.getMonth() + 1}월 지출</span>
+            ${totalBudget > 0 ? `<span class="text-xs font-bold ${budgetPct >= 100 ? 'text-danger' : budgetPct >= 80 ? 'text-warn' : 'text-sub'}">예산 ${budgetPct}%</span>` : ''}
+          </div>
+          <div class="text-xl font-bold" style="margin-bottom:${totalBudget > 0 ? '10px' : '0'};">${formatKRW(expense)}</div>
+
+          ${totalBudget > 0 ? `
+            <div class="progress-track">
+              <div class="progress-fill ${barCls}" style="width:${Math.min(100, budgetPct)}%"></div>
+            </div>
+          ` : ''}
+
+          <div class="home-kpi-grid">
+            <div>
+              <div class="text-xs text-muted">수입</div>
+              <div class="text-sm font-bold text-income truncate">${formatCompactKRW(income)}</div>
+            </div>
+            <div>
+              <div class="text-xs text-muted">잔여 예산</div>
+              <div class="text-sm font-bold ${remainingBudget < 0 ? 'text-danger' : ''} truncate">${totalBudget > 0 ? (remainingBudget < 0 ? '-' : '') + formatCompactKRW(remainingBudget) : '-'}</div>
+            </div>
+            <div>
+              <div class="text-xs text-muted">순자산</div>
+              <div class="text-sm font-bold truncate">${netWorth < 0 ? '-' : ''}${formatCompactKRW(netWorth)}</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3) Inline Quick Entry Panel -->
+        <section class="card card-compact">
+          <div class="row-between" style="cursor:pointer;" id="toggle-quick-panel">
+            <span class="text-sm font-bold">빠른 입력</span>
+            <span class="text-xs text-muted">${state.quickOpen ? '접기 ▲' : '펼치기 ▼'}</span>
+          </div>
+          <div id="quick-panel-body" class="${state.quickOpen ? '' : 'hidden'}" style="margin-top:10px;"></div>
+        </section>
+
+        <!-- 4) Mini Summary Widgets -->
+        <section class="card card-compact">
+          <div class="row-between" style="margin-bottom:4px;">
+            <span class="text-xs font-bold text-sub">최근 기록</span>
+            <button id="go-ledger" class="text-xs text-muted">더보기 ›</button>
+          </div>
+          ${recentTxs.length === 0
+            ? `<div class="text-center text-xs text-muted" style="padding:14px 0;">기록 없음</div>`
+            : recentTxs.map(tx => {
+                const meta = getCategoryMeta(tx.category, tx.type);
+                const amtCls = tx.type === 'income' ? 'text-income' : tx.type === 'expense' ? 'text-expense' : 'text-sub';
+                const sign = tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : '';
+                return `
+                  <div class="mini-row" data-go-ledger="1">
+                    <div class="row gap-2" style="min-width:0; flex:1;">
+                      <span>${meta.icon}</span>
+                      <span class="text-sm font-medium truncate">${escapeHtml(tx.merchant || tx.category)}</span>
+                      <span class="text-xs text-muted" style="flex-shrink:0;">${tx.date.slice(5)}</span>
+                    </div>
+                    <span class="text-sm font-bold ${amtCls}" style="flex-shrink:0;">${sign}${formatKRW(tx.amount)}</span>
+                  </div>
+                `;
+              }).join('')
+          }
+        </section>
+
+        <section class="card card-compact">
+          <div class="row-between" style="margin-bottom:4px;">
+            <span class="text-xs font-bold text-sub">다가오는 고정비</span>
+            <button id="go-fixed" class="text-xs text-muted">더보기 ›</button>
+          </div>
+          ${upcomingFixed.length === 0
+            ? `<div class="text-center text-xs text-muted" style="padding:14px 0;">예정된 고정비 없음</div>`
+            : upcomingFixed.map(item => {
+                const dDay = item.diff === 0 ? 'D-Day' : item.diff > 0 ? `D-${item.diff}` : `D+${Math.abs(item.diff)}`;
+                const bCls = item.diff >= 0 && item.diff <= 3 ? 'warn' : '';
+                return `
+                  <div class="mini-row" data-go-fixed="1">
+                    <div class="row gap-2" style="min-width:0; flex:1;">
+                      <span class="badge ${bCls}">${dDay}</span>
+                      <span class="text-sm font-medium truncate">${escapeHtml(item.name)}</span>
+                    </div>
+                    <span class="text-sm font-bold text-sub" style="flex-shrink:0;">${formatKRW(item.amount)}</span>
+                  </div>
+                `;
+              }).join('')
+          }
+        </section>
+      `;
+
+      container.querySelector('#toggle-quick-panel').onclick = () => {
+        state.quickOpen = !state.quickOpen;
+        render();
+      };
+      if (state.quickOpen) {
+        renderQuickEntryPanel(container.querySelector('#quick-panel-body'));
+      }
+
+      const goLedger = () => { state.activeTab = 'ledger'; render(); };
+      const goFixed = () => { state.activeTab = 'fixed'; render(); };
+      container.querySelector('#go-ledger').onclick = goLedger;
+      container.querySelector('#go-fixed').onclick = goFixed;
+      container.querySelectorAll('[data-go-ledger]').forEach(el => { el.onclick = goLedger; });
+      container.querySelectorAll('[data-go-fixed]').forEach(el => { el.onclick = goFixed; });
+    }
+
+    /**
+     * =========================================================================
+     * 7. TAB 1: [내역] (SUMMARY + CALENDAR / LIST)
+     * =========================================================================
+     */
+    function renderLedgerTab(container) {
+      const { income, expense, net, txs } = getMonthSummary(state.currentYear, state.currentMonth);
+      const totalBudget = getBudgetAmount('_TOTAL_');
+      const budgetPct = totalBudget > 0 ? Math.round((expense / totalBudget) * 100) : 0;
+      const barCls = budgetPct >= 100 ? 'danger' : budgetPct >= 80 ? 'warn' : '';
+
+      container.innerHTML = `
+        <!-- 1) Monthly Summary & Budget Bar -->
+        <section class="card card-compact">
+          <div class="row-between" style="margin-bottom:10px;">
+            <div class="row gap-1">
+              <button id="prev-month" class="btn btn-soft btn-sm">◀</button>
+              <span class="text-base font-bold" style="padding:0 6px;">${state.currentYear}년 ${state.currentMonth}월</span>
+              <button id="next-month" class="btn btn-soft btn-sm">▶</button>
+            </div>
+            <div class="segmented" style="width:116px;">
+              <button id="view-cal" class="${state.ledgerView === 'calendar' ? 'active' : ''}">달력</button>
+              <button id="view-list" class="${state.ledgerView === 'list' ? 'active' : ''}">리스트</button>
+            </div>
+          </div>
+
+          <div class="grid-3 text-center" style="background:var(--bg-subtle); border-radius:12px; padding:10px 6px; margin-bottom:${totalBudget > 0 ? '10px' : '0'};">
+            <div>
+              <div class="text-xs text-muted">수입</div>
+              <div class="text-sm font-bold text-income truncate">+${formatKRW(income).replace('원','')}</div>
+            </div>
+            <div style="border-left:1px solid var(--border); border-right:1px solid var(--border);">
+              <div class="text-xs text-muted">지출</div>
+              <div class="text-sm font-bold text-expense truncate">-${formatKRW(expense).replace('원','')}</div>
+            </div>
+            <div>
+              <div class="text-xs text-muted">합계</div>
+              <div class="text-sm font-bold truncate">${net >= 0 ? '+' : ''}${formatKRW(net).replace('원','')}</div>
+            </div>
+          </div>
+
+          ${totalBudget > 0 ? `
+            <div>
+              <div class="row-between text-xs text-sub" style="margin-bottom:5px;">
+                <span>월 예산 ${formatKRW(totalBudget)}</span>
+                <span class="font-semibold ${budgetPct >= 100 ? 'text-danger' : budgetPct >= 80 ? 'text-warn' : ''}">${budgetPct}%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill ${barCls}" style="width:${Math.min(100, budgetPct)}%"></div>
+              </div>
+            </div>
+          ` : ''}
+        </section>
+
+        <!-- 2) Calendar or List View -->
+        <div id="ledger-body" class="col gap-3"></div>
+      `;
+
+      container.querySelector('#prev-month').onclick = () => {
+        if (state.currentMonth === 1) { state.currentYear--; state.currentMonth = 12; }
+        else state.currentMonth--;
+        state.selectedDate = `${state.currentYear}-${String(state.currentMonth).padStart(2, '0')}-01`;
+        render();
+      };
+      container.querySelector('#next-month').onclick = () => {
+        if (state.currentMonth === 12) { state.currentYear++; state.currentMonth = 1; }
+        else state.currentMonth++;
+        state.selectedDate = `${state.currentYear}-${String(state.currentMonth).padStart(2, '0')}-01`;
+        render();
+      };
+      container.querySelector('#view-cal').onclick = () => { state.ledgerView = 'calendar'; render(); };
+      container.querySelector('#view-list').onclick = () => { state.ledgerView = 'list'; render(); };
+
+      const body = container.querySelector('#ledger-body');
+      if (state.ledgerView === 'calendar') renderCalendarView(body, txs);
+      else renderListView(body, txs);
+    }
+
+    function renderQuickEntryPanel(container) {
+      const f = state.quickForm;
+      const cats = f.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      if (f.type !== 'transfer' && !cats.some(c => c.id === f.category)) {
+        f.category = cats[0].id;
+      }
+
+      container.innerHTML = `
+        <div class="segmented" style="margin-bottom:10px;">
+          <button data-qmode="manual" class="${state.quickMode === 'manual' ? 'active' : ''}">직접 입력</button>
+          <button data-qmode="sms" class="${state.quickMode === 'sms' ? 'active' : ''}">문자 붙여넣기</button>
+          <button data-qmode="image" class="${state.quickMode === 'image' ? 'active' : ''}">이미지 업로드</button>
+        </div>
+
+        ${state.quickMode === 'manual' ? `
+          <div class="col gap-2">
+            <div class="grid-3">
+              <button data-qtype="expense" class="type-pill ${f.type === 'expense' ? 'active-expense' : ''}">지출</button>
+              <button data-qtype="income" class="type-pill ${f.type === 'income' ? 'active-income' : ''}">수입</button>
+              <button data-qtype="transfer" class="type-pill ${f.type === 'transfer' ? 'active-transfer' : ''}">이체</button>
+            </div>
+
+            <div>
+              <div class="amount-input-wrap">
+                <input id="q-amount" class="input" type="number" inputmode="numeric" value="${escapeHtml(f.amount)}" placeholder="0" />
+                <span class="amount-unit">원</span>
+              </div>
+              <div class="quick-add-row">
+                <button data-qadd="1000" class="quick-add-btn">+1천</button>
+                <button data-qadd="5000" class="quick-add-btn">+5천</button>
+                <button data-qadd="10000" class="quick-add-btn">+1만</button>
+                <button data-qadd="50000" class="quick-add-btn">+5만</button>
+                <button data-qadd="clear" class="quick-add-btn">초기화</button>
+              </div>
+            </div>
+
+            ${f.type !== 'transfer' ? `
+              <div class="grid-5">
+                ${cats.map(c => `
+                  <button data-qcat="${c.id}" class="cat-chip ${f.category === c.id ? 'active' : ''}">
+                    <span class="cat-icon">${c.icon}</span>
+                    <span class="cat-label">${c.id}</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div class="${f.type === 'transfer' ? 'grid-2' : 'grid-2'}">
+              <select id="q-acc" class="select">
+                ${state.accounts.map(a => `<option value="${a.id}" ${f.accountId === a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+              </select>
+              ${f.type === 'transfer' ? `
+                <select id="q-to-acc" class="select">
+                  ${state.accounts.map(a => `<option value="${a.id}" ${f.toAccountId === a.id ? 'selected' : ''}>→ ${escapeHtml(a.name)}</option>`).join('')}
+                </select>
+              ` : `
+                <input id="q-date" class="input" type="date" value="${escapeHtml(f.date)}" />
+              `}
+            </div>
+
+            ${f.type === 'transfer' ? `<input id="q-date" class="input" type="date" value="${escapeHtml(f.date)}" />` : ''}
+
+            <div class="grid-2">
+              <input id="q-merchant" class="input" type="text" value="${escapeHtml(f.merchant)}" placeholder="가맹점 / 내역명" />
+              <input id="q-memo" class="input" type="text" value="${escapeHtml(f.memo)}" placeholder="메모" />
+            </div>
+
+            <button id="q-save" class="btn btn-primary btn-full">저장</button>
+          </div>
+        ` : state.quickMode === 'sms' ? `
+          <div class="col gap-2">
+            <textarea id="q-sms-text" class="textarea" rows="3" placeholder="카드 결제 문자 또는 앱 알림 붙여넣기">${escapeHtml(state.smsDraft)}</textarea>
+            <div class="row gap-2">
+              <button id="q-sms-sample" class="btn btn-soft btn-sm">예시</button>
+              <button id="q-sms-parse" class="btn btn-primary" style="flex:1;">자동 분석 후 채우기</button>
+            </div>
+          </div>
+        ` : `
+          <div class="col gap-2">
+            <input id="q-img-input" type="file" accept="image/*" class="hidden" />
+            <label for="q-img-input" class="upload-box">
+              <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" class="text-accent">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+              </svg>
+              <span class="text-sm font-semibold">영수증·결제내역 이미지 선택</span>
+            </label>
+
+            ${state.aiLoading ? `
+              <div class="row gap-2" style="justify-content:center; padding:14px; background:var(--bg-subtle); border-radius:12px;">
+                <div class="spinner"></div>
+                <span class="text-xs text-sub">이미지 분석 중...</span>
+              </div>
+            ` : ''}
+
+            ${state.aiExtractedItems.length > 0 ? renderAiResultList(state.aiExtractedItems) : ''}
+          </div>
+        `}
+      `;
+
+      // Mode tabs
+      container.querySelectorAll('[data-qmode]').forEach(btn => {
+        btn.onclick = () => {
+          syncQuickForm(container);
+          state.quickMode = btn.dataset.qmode;
+          renderQuickEntryPanel(container);
+        };
+      });
+
+      if (state.quickMode === 'manual') {
+        container.querySelectorAll('[data-qtype]').forEach(btn => {
+          btn.onclick = () => {
+            syncQuickForm(container);
+            state.quickForm.type = btn.dataset.qtype;
+            renderQuickEntryPanel(container);
+          };
+        });
+        container.querySelectorAll('[data-qcat]').forEach(btn => {
+          btn.onclick = () => {
+            syncQuickForm(container);
+            state.quickForm.category = btn.dataset.qcat;
+            renderQuickEntryPanel(container);
+          };
+        });
+        container.querySelectorAll('[data-qadd]').forEach(btn => {
+          btn.onclick = () => {
+            const inp = container.querySelector('#q-amount');
+            if (btn.dataset.qadd === 'clear') {
+              inp.value = '';
+              state.quickForm.amount = '';
+            } else {
+              const next = (Number(inp.value) || 0) + Number(btn.dataset.qadd);
+              inp.value = String(next);
+              state.quickForm.amount = String(next);
+            }
+          };
+        });
+        container.querySelector('#q-save').onclick = async () => {
+          syncQuickForm(container);
+          const amt = Number(state.quickForm.amount);
+          if (!amt || amt <= 0) return showToast('금액을 입력해 주세요.', 'error');
+          await dbPut('transactions', {
+            id: uid(),
+            type: state.quickForm.type,
+            amount: amt,
+            date: state.quickForm.date || formatDateISO(today),
+            category: state.quickForm.type === 'transfer' ? '이체' : state.quickForm.category,
+            accountId: state.quickForm.accountId,
+            toAccountId: state.quickForm.type === 'transfer' ? state.quickForm.toAccountId : '',
+            merchant: state.quickForm.merchant.trim() || (state.quickForm.type === 'transfer' ? '계좌 이체' : state.quickForm.category),
+            memo: state.quickForm.memo.trim(),
+            createdAt: Date.now()
+          });
+          // Reset amount & merchant for next fast entry
+          state.quickForm.amount = '';
+          state.quickForm.merchant = '';
+          state.quickForm.memo = '';
+          await loadAllData();
+          render();
+          showToast('저장되었습니다.', 'success');
+        };
+      } else if (state.quickMode === 'sms') {
+        const ta = container.querySelector('#q-sms-text');
+        ta.oninput = () => { state.smsDraft = ta.value; };
+        container.querySelector('#q-sms-sample').onclick = () => {
+          state.smsDraft = `[Web발신] 신한카드 승인 15,800원 ${String(today.getMonth()+1).padStart(2,'0')}/${String(today.getDate()).padStart(2,'0')} 12:30 스타벅스 강남점`;
+          ta.value = state.smsDraft;
+        };
+        container.querySelector('#q-sms-parse').onclick = () => {
+          const raw = ta.value.trim();
+          if (!raw) return showToast('문자 내용을 붙여넣어 주세요.', 'error');
+          const parsed = parseKoreanSMS(raw);
+          state.quickForm.type = parsed.type;
+          state.quickForm.amount = parsed.amount ? String(parsed.amount) : '';
+          state.quickForm.date = parsed.date;
+          state.quickForm.merchant = parsed.merchant;
+          state.quickForm.category = parsed.category;
+          if (parsed.accountId) state.quickForm.accountId = parsed.accountId;
+          state.smsDraft = '';
+          state.quickMode = 'manual';
+          renderQuickEntryPanel(container);
+          showToast('분석 완료. 확인 후 저장해 주세요.', 'success');
+        };
+      } else {
+        const imgInput = container.querySelector('#q-img-input');
+        imgInput.onchange = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          state.aiLoading = true;
+          renderQuickEntryPanel(container);
+          try {
+            const base64 = await fileToBase64(file);
+            const items = await parseReceiptWithGemini(base64, file.type || 'image/jpeg');
+            state.aiExtractedItems = items.map(it => ({
+              ...it,
+              checked: true,
+              accountId: matchAccountByName(it.paymentMethod) || state.accounts[0]?.id || ''
+            }));
+            if (state.aiExtractedItems.length === 0) {
+              showToast('인식된 거래 내역이 없습니다.', 'error');
+            } else {
+              showToast(`${state.aiExtractedItems.length}건 인식 완료`, 'success');
+            }
+          } catch (err) {
+            console.error(err);
+            showToast('이미지 분석에 실패했습니다.', 'error');
+          } finally {
+            state.aiLoading = false;
+            renderQuickEntryPanel(container);
+          }
+        };
+        bindAiResultEvents(container);
+      }
+    }
+
+    function syncQuickForm(container) {
+      const a = container.querySelector('#q-amount');
+      const d = container.querySelector('#q-date');
+      const acc = container.querySelector('#q-acc');
+      const toAcc = container.querySelector('#q-to-acc');
+      const m = container.querySelector('#q-merchant');
+      const memo = container.querySelector('#q-memo');
+      if (a) state.quickForm.amount = a.value;
+      if (d) state.quickForm.date = d.value;
+      if (acc) state.quickForm.accountId = acc.value;
+      if (toAcc) state.quickForm.toAccountId = toAcc.value;
+      if (m) state.quickForm.merchant = m.value;
+      if (memo) state.quickForm.memo = memo.value;
+    }
+
+    function renderAiResultList(items) {
+      return `
+        <div class="col gap-2" style="margin-top:4px;">
+          ${items.map((it, idx) => `
+            <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:12px; padding:10px;" class="col gap-2">
+              <div class="row-between">
+                <label class="row gap-2 text-xs font-semibold">
+                  <input type="checkbox" data-ai-chk="${idx}" ${it.checked ? 'checked' : ''} />
+                  <span>${escapeHtml(it.merchant || '가맹점')}</span>
+                </label>
+                <span class="text-xs font-bold ${it.type === 'income' ? 'text-income' : 'text-expense'}">${formatKRW(it.amount)}</span>
+              </div>
+              <div class="grid-3">
+                <input type="date" data-ai-date="${idx}" value="${escapeHtml(it.date)}" class="input" style="padding:6px; font-size:11px;" />
+                <select data-ai-cat="${idx}" class="select" style="padding:6px; font-size:11px;">
+                  ${EXPENSE_CATEGORIES.map(c => `<option value="${c.id}" ${it.category === c.id ? 'selected' : ''}>${c.id}</option>`).join('')}
+                </select>
+                <select data-ai-acc="${idx}" class="select" style="padding:6px; font-size:11px;">
+                  ${state.accounts.map(a => `<option value="${a.id}" ${it.accountId === a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          `).join('')}
+          <button id="btn-save-ai" class="btn btn-primary btn-full">선택 내역 일괄 저장</button>
+        </div>
+      `;
+    }
+
+    function bindAiResultEvents(container) {
+      container.querySelectorAll('[data-ai-chk]').forEach(el => {
+        el.onchange = () => { state.aiExtractedItems[Number(el.dataset.aiChk)].checked = el.checked; };
+      });
+      container.querySelectorAll('[data-ai-date]').forEach(el => {
+        el.onchange = () => { state.aiExtractedItems[Number(el.dataset.aiDate)].date = el.value; };
+      });
+      container.querySelectorAll('[data-ai-cat]').forEach(el => {
+        el.onchange = () => { state.aiExtractedItems[Number(el.dataset.aiCat)].category = el.value; };
+      });
+      container.querySelectorAll('[data-ai-acc]').forEach(el => {
+        el.onchange = () => { state.aiExtractedItems[Number(el.dataset.aiAcc)].accountId = el.value; };
+      });
+      const saveBtn = container.querySelector('#btn-save-ai');
+      if (saveBtn) {
+        saveBtn.onclick = async () => {
+          const selected = state.aiExtractedItems.filter(it => it.checked && Number(it.amount) > 0);
+          if (selected.length === 0) return showToast('저장할 내역을 선택해 주세요.', 'error');
+          for (const it of selected) {
+            await dbPut('transactions', {
+              id: uid(),
+              type: it.type === 'income' ? 'income' : 'expense',
+              amount: Number(it.amount),
+              date: it.date || formatDateISO(today),
+              category: it.category || '기타',
+              accountId: it.accountId || state.accounts[0]?.id || '',
+              toAccountId: '',
+              merchant: it.merchant || '이미지 업로드',
+              memo: '이미지 업로드 인식',
+              createdAt: Date.now()
+            });
+          }
+          state.aiExtractedItems = [];
+          await loadAllData();
+          render();
+          showToast(`${selected.length}건이 저장되었습니다.`, 'success');
+        };
+      }
+    }
+
+    function renderCalendarView(container, monthTxs) {
+      const y = state.currentYear;
+      const m = state.currentMonth;
+      const firstDay = new Date(y, m - 1, 1).getDay();
+      const daysInMonth = new Date(y, m, 0).getDate();
+
+      const dailyMap = {};
+      monthTxs.forEach(tx => {
+        if (!dailyMap[tx.date]) dailyMap[tx.date] = { inc: 0, exp: 0 };
+        if (tx.type === 'income') dailyMap[tx.date].inc += Number(tx.amount) || 0;
+        else if (tx.type === 'expense') dailyMap[tx.date].exp += Number(tx.amount) || 0;
+      });
+
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) cells += `<div class="cal-cell"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isSel = state.selectedDate === iso;
+        const isToday = iso === formatDateISO(today);
+        const t = dailyMap[iso];
+        cells += `
+          <button data-date="${iso}" class="cal-cell ${isSel ? 'selected' : ''}">
+            <span class="cal-day-num ${isToday ? 'today' : ''}">${d}</span>
+            ${t?.inc ? `<span class="cal-amt text-income">+${formatCompactKRW(t.inc)}</span>` : ''}
+            ${t?.exp ? `<span class="cal-amt text-expense">-${formatCompactKRW(t.exp)}</span>` : ''}
+          </button>
+        `;
+      }
+
+      const dayTxs = monthTxs.filter(t => t.date === state.selectedDate);
+
+      container.innerHTML = `
+        <section class="card card-compact">
+          <div class="cal-weekdays">
+            <span class="text-expense">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+          </div>
+          <div class="cal-grid">${cells}</div>
+        </section>
+
+        <section class="card card-compact">
+          <div class="row-between" style="margin-bottom:6px;">
+            <span class="text-xs font-bold text-sub">${state.selectedDate} (${dayTxs.length}건)</span>
+          </div>
+          ${dayTxs.length === 0
+            ? `<div class="text-center text-xs text-muted" style="padding:20px 0;">내역 없음</div>`
+            : `<div class="tx-list">${dayTxs.map(t => renderTxRow(t, false)).join('')}</div>`
+          }
+        </section>
+      `;
+
+      container.querySelectorAll('[data-date]').forEach(btn => {
+        btn.onclick = () => {
+          state.selectedDate = btn.dataset.date;
+          state.quickForm.date = btn.dataset.date;
+          render();
+        };
+      });
+      bindTxRowClicks(container);
+    }
+
+    function renderListView(container, monthTxs) {
+      const filtered = monthTxs.filter(tx => {
+        if (state.filterType !== 'all' && tx.type !== state.filterType) return false;
+        if (state.filterCategory !== 'all' && tx.category !== state.filterCategory) return false;
+        if (state.searchQuery) {
+          const q = state.searchQuery.toLowerCase();
+          if (!`${tx.merchant} ${tx.memo} ${tx.category}`.toLowerCase().includes(q)) return false;
+        }
+        return true;
+      });
+
+      const allCats = [...EXPENSE_CATEGORIES.map(c => c.id), ...INCOME_CATEGORIES.map(c => c.id)];
+
+      container.innerHTML = `
+        <section class="card card-compact col gap-2">
+          <input id="list-search" class="input" type="text" value="${escapeHtml(state.searchQuery)}" placeholder="가맹점, 메모 검색" />
+          <div class="grid-2">
+            <select id="list-type" class="select">
+              <option value="all" ${state.filterType === 'all' ? 'selected' : ''}>전체 유형</option>
+              <option value="expense" ${state.filterType === 'expense' ? 'selected' : ''}>지출</option>
+              <option value="income" ${state.filterType === 'income' ? 'selected' : ''}>수입</option>
+              <option value="transfer" ${state.filterType === 'transfer' ? 'selected' : ''}>이체</option>
+            </select>
+            <select id="list-cat" class="select">
+              <option value="all" ${state.filterCategory === 'all' ? 'selected' : ''}>전체 카테고리</option>
+              ${allCats.map(c => `<option value="${c}" ${state.filterCategory === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </div>
+        </section>
+
+        <section class="card card-compact">
+          ${filtered.length === 0
+            ? `<div class="text-center text-xs text-muted" style="padding:24px 0;">조건에 맞는 내역이 없습니다</div>`
+            : `<div class="tx-list">${filtered.map(t => renderTxRow(t, true)).join('')}</div>`
+          }
+        </section>
+      `;
+
+      const sInp = container.querySelector('#list-search');
+      sInp.oninput = (e) => {
+        state.searchQuery = e.target.value;
+        renderListView(container, monthTxs);
+      };
+      sInp.focus();
+      sInp.setSelectionRange(state.searchQuery.length, state.searchQuery.length);
+
+      container.querySelector('#list-type').onchange = (e) => { state.filterType = e.target.value; render(); };
+      container.querySelector('#list-cat').onchange = (e) => { state.filterCategory = e.target.value; render(); };
+      bindTxRowClicks(container);
+    }
+
+    function renderTxRow(tx, showDate) {
+      const meta = getCategoryMeta(tx.category, tx.type);
+      const acc = state.accounts.find(a => a.id === tx.accountId);
+      const toAcc = state.accounts.find(a => a.id === tx.toAccountId);
+      const accLabel = tx.type === 'transfer'
+        ? `${acc?.name || '계좌'} → ${toAcc?.name || '계좌'}`
+        : (acc?.name || '미지정');
+      const amtCls = tx.type === 'income' ? 'text-income' : tx.type === 'expense' ? 'text-expense' : 'text-sub';
+      const sign = tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : '';
+
+      return `
+        <div data-tx-id="${tx.id}" class="tx-item">
+          <div class="row gap-2" style="min-width:0; flex:1;">
+            <div class="tx-icon-box">${meta.icon}</div>
+            <div class="col" style="min-width:0;">
+              <span class="text-sm font-semibold truncate">${escapeHtml(tx.merchant || tx.category)}</span>
+              <span class="text-xs text-muted truncate">${showDate ? `${tx.date.slice(5)} · ` : ''}${tx.category} · ${escapeHtml(accLabel)}${tx.memo ? ` · ${escapeHtml(tx.memo)}` : ''}</span>
+            </div>
+          </div>
+          <span class="text-sm font-bold ${amtCls}" style="flex-shrink:0;">${sign}${formatKRW(tx.amount)}</span>
+        </div>
+      `;
+    }
+
+    function bindTxRowClicks(container) {
+      container.querySelectorAll('[data-tx-id]').forEach(el => {
+        el.onclick = () => {
+          const tx = state.transactions.find(t => t.id === el.dataset.txId);
+          if (tx) openEditTxModal(tx);
+        };
+      });
+    }
+
+    function openEditTxModal(tx) {
+      const root = document.getElementById('modal-root');
+      const wrap = document.createElement('div');
+      wrap.className = 'modal-backdrop';
+      let curType = tx.type;
+      let curCat = tx.category;
+
+      function draw() {
+        const cats = curType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+        if (curType !== 'transfer' && !cats.some(c => c.id === curCat)) curCat = cats[0].id;
+
+        wrap.innerHTML = `
+          <div class="modal-sheet">
+            <div class="modal-header">
+              <span class="text-base font-bold">내역 수정</span>
+              <button id="close-em" class="text-sub font-bold">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="grid-3">
+                <button data-et="expense" class="type-pill ${curType === 'expense' ? 'active-expense' : ''}">지출</button>
+                <button data-et="income" class="type-pill ${curType === 'income' ? 'active-income' : ''}">수입</button>
+                <button data-et="transfer" class="type-pill ${curType === 'transfer' ? 'active-transfer' : ''}">이체</button>
+              </div>
+              <input id="em-amt" class="input" type="number" value="${tx.amount}" placeholder="금액" />
+              ${curType !== 'transfer' ? `
+                <div class="grid-5">
+                  ${cats.map(c => `
+                    <button data-ec="${c.id}" class="cat-chip ${curCat === c.id ? 'active' : ''}">
+                      <span class="cat-icon">${c.icon}</span>
+                      <span class="cat-label">${c.id}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
+              <div class="grid-2">
+                <select id="em-acc" class="select">
+                  ${state.accounts.map(a => `<option value="${a.id}" ${tx.accountId === a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+                </select>
+                ${curType === 'transfer' ? `
+                  <select id="em-to" class="select">
+                    ${state.accounts.map(a => `<option value="${a.id}" ${tx.toAccountId === a.id ? 'selected' : ''}>→ ${escapeHtml(a.name)}</option>`).join('')}
+                  </select>
+                ` : `<input id="em-date" class="input" type="date" value="${tx.date}" />`}
+              </div>
+              ${curType === 'transfer' ? `<input id="em-date" class="input" type="date" value="${tx.date}" />` : ''}
+              <div class="grid-2">
+                <input id="em-mer" class="input" type="text" value="${escapeHtml(tx.merchant)}" placeholder="가맹점" />
+                <input id="em-memo" class="input" type="text" value="${escapeHtml(tx.memo)}" placeholder="메모" />
+              </div>
+              <div class="row gap-2">
+                <button id="em-del" class="btn btn-danger-soft">삭제</button>
+                <button id="em-save" class="btn btn-primary" style="flex:1;">수정 완료</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        wrap.querySelector('#close-em').onclick = () => wrap.remove();
+        wrap.onclick = (e) => { if (e.target === wrap) wrap.remove(); };
+        wrap.querySelectorAll('[data-et]').forEach(b => { b.onclick = () => { curType = b.dataset.et; draw(); }; });
+        wrap.querySelectorAll('[data-ec]').forEach(b => { b.onclick = () => { curCat = b.dataset.ec; draw(); }; });
+
+        wrap.querySelector('#em-del').onclick = () => {
+          showConfirmModal('내역 삭제', '이 내역을 삭제할까요?', async () => {
+            await dbDelete('transactions', tx.id);
+            await loadAllData();
+            wrap.remove();
+            render();
+            showToast('삭제되었습니다.');
+          }, '삭제', true);
+        };
+
+        wrap.querySelector('#em-save').onclick = async () => {
+          const amt = Number(wrap.querySelector('#em-amt').value);
+          if (!amt || amt <= 0) return showToast('금액을 입력해 주세요.', 'error');
+          await dbPut('transactions', {
+            ...tx,
+            type: curType,
+            amount: amt,
+            date: wrap.querySelector('#em-date').value || tx.date,
+            category: curType === 'transfer' ? '이체' : curCat,
+            accountId: wrap.querySelector('#em-acc').value,
+            toAccountId: curType === 'transfer' ? wrap.querySelector('#em-to').value : '',
+            merchant: wrap.querySelector('#em-mer').value.trim() || curCat,
+            memo: wrap.querySelector('#em-memo').value.trim()
+          });
+          await loadAllData();
+          wrap.remove();
+          render();
+          showToast('수정되었습니다.', 'success');
+        };
+      }
+
+      root.appendChild(wrap);
+      draw();
+    }
+
+    /**
+     * =========================================================================
+     * 8. SMS PARSER & GEMINI AI IMAGE PARSER
+     * =========================================================================
+     */
+    function matchAccountByName(text) {
+      if (!text) return '';
+      const lower = text.toLowerCase();
+      const found = state.accounts.find(a => {
+        const key = a.name.split(' ')[0].toLowerCase();
+        return lower.includes(key) || key.includes(lower);
+      });
+      return found ? found.id : '';
+    }
+
+    function parseKoreanSMS(text) {
+      const amtMatch = text.match(/([\d,]+)\s*원/);
+      const amount = amtMatch ? Number(amtMatch[1].replace(/,/g, '')) : 0;
+
+      let date = formatDateISO(today);
+      const fullDate = text.match(/(20\d{2})[./-](\d{1,2})[./-](\d{1,2})/);
+      const shortDate = text.match(/(\d{1,2})[./-](\d{1,2})/);
+      if (fullDate) date = `${fullDate[1]}-${fullDate[2].padStart(2, '0')}-${fullDate[3].padStart(2, '0')}`;
+      else if (shortDate) date = `${today.getFullYear()}-${shortDate[1].padStart(2, '0')}-${shortDate[2].padStart(2, '0')}`;
+
+      const isIncome = /입금|급여|환불/.test(text) && !/출금|승인|결제/.test(text);
+      const type = isIncome ? 'income' : 'expense';
+      const accountId = matchAccountByName(text);
+
+      const cleaned = text
+        .replace(/\[Web발신\]/gi, '')
+        .replace(/[\d,]+원/g, '')
+        .replace(/\d{1,2}[./-]\d{1,2}/g, '')
+        .replace(/\d{1,2}:\d{2}/g, '')
+        .replace(/(신한|현대|삼성|국민|KB|우리|하나|롯데|농협|NH|카카오|토스)(카드|뱅크|은행)?/gi, '')
+        .replace(/(승인|일시불|할부|체크|결제|사용|출금|입금|잔액|누적|님)/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const merchant = cleaned.split(' ').slice(0, 2).join(' ') || '카드 결제';
+      const category = type === 'income' ? '기타수입' : guessCategory(text);
+      return { amount, date, merchant, accountId, category, type };
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function fetchWithBackoff(url, options, retries = 3) {
+      let delay = 1000;
+      for (let i = 0; i <= retries; i++) {
+        const resp = await fetch(url, options);
+        if (resp.ok) return resp;
+        if (i === retries) throw new Error(`HTTP ${resp.status}`);
+        await new Promise(r => setTimeout(r, delay));
+        delay *= 2;
+      }
+    }
+
+    async function parseReceiptWithGemini(base64Data, mimeType) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const catList = EXPENSE_CATEGORIES.map(c => c.id).join(', ');
+      const prompt = `이 이미지는 영수증 사진 또는 카드/은행 결제내역 스크린샷입니다. 이미지에서 거래 내역(단일 영수증이면 1건, 결제내역 목록이면 여러 건)을 모두 추출해 JSON 배열로 반환하세요.
+- date: YYYY-MM-DD 형식 (연도가 없으면 ${today.getFullYear()}년, 날짜가 없으면 ${formatDateISO(today)})
+- amount: 숫자(원화 정수)
+- merchant: 가맹점명 또는 거래 내용
+- category: 반드시 다음 중 하나 선택 [${catList}]
+- paymentMethod: 카드사나 은행명 (알 수 없으면 빈 문자열)
+- type: 지출이면 "expense", 수입/입금이면 "income"`;
+
+      const payload = {
+        contents: [{
+          role: "user",
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType, data: base64Data } }
+          ]
+        }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                date: { type: "STRING" },
+                amount: { type: "NUMBER" },
+                merchant: { type: "STRING" },
+                category: { type: "STRING" },
+                paymentMethod: { type: "STRING" },
+                type: { type: "STRING" }
+              },
+              required: ["date", "amount", "merchant", "category", "type"]
+            }
+          }
+        }
+      };
+
+      const resp = await fetchWithBackoff(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const result = await resp.json();
+      const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) return [];
+      const parsed = JSON.parse(rawText);
+      return Array.isArray(parsed) ? parsed : [];
+    }
+
+    /**
+     * =========================================================================
+     * 9. TAB 2: [통계·예산] (BUDGETS & PURE SVG CHARTS)
+     * =========================================================================
+     */
+    function renderStatsTab(container) {
+      const { expense, txs } = getMonthSummary(state.currentYear, state.currentMonth);
+      const totalBudget = getBudgetAmount('_TOTAL_');
+      const totalPct = totalBudget > 0 ? Math.round((expense / totalBudget) * 100) : 0;
+
+      const catTotals = {};
+      txs.filter(t => t.type === 'expense').forEach(t => {
+        catTotals[t.category] = (catTotals[t.category] || 0) + (Number(t.amount) || 0);
+      });
+      const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+
+      // 6-month trend
+      const trend = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(state.currentYear, state.currentMonth - 1 - i, 1);
+        const s = getMonthSummary(d.getFullYear(), d.getMonth() + 1);
+        trend.push({ label: `${d.getMonth() + 1}월`, income: s.income, expense: s.expense });
+      }
+      const maxVal = Math.max(100000, ...trend.flatMap(t => [t.income, t.expense]));
+
+      container.innerHTML = `
+        <div class="row-between">
+          <span class="text-base font-bold">${state.currentYear}년 ${state.currentMonth}월 통계·예산</span>
+          <button id="btn-edit-budgets" class="btn btn-soft btn-sm">예산 설정</button>
+        </div>
+
+        <section class="card">
+          <div class="row-between" style="margin-bottom:4px;">
+            <span class="text-xs font-semibold text-sub">전체 월 예산</span>
+            <span class="text-xs font-bold ${totalPct >= 100 ? 'text-danger' : totalPct >= 80 ? 'text-warn' : ''}">${totalPct}%</span>
+          </div>
+          <div class="row-between" style="margin-bottom:8px;">
+            <span class="text-lg font-bold">${formatKRW(expense)}</span>
+            <span class="text-xs text-muted">/ ${formatKRW(totalBudget)}</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill ${totalPct >= 100 ? 'danger' : totalPct >= 80 ? 'warn' : ''}" style="width:${Math.min(100, totalPct)}%"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="text-xs font-bold text-sub" style="margin-bottom:12px;">카테고리별 지출 비중</div>
+          ${sortedCats.length === 0
+            ? `<div class="text-center text-xs text-muted" style="padding:20px 0;">이번 달 지출 내역이 없습니다</div>`
+            : `
+              <div class="row gap-3">
+                <div style="width:120px; height:120px; flex-shrink:0;">${buildDonutSVG(sortedCats, expense)}</div>
+                <div class="col gap-2" style="flex:1; min-width:0;">
+                  ${sortedCats.slice(0, 5).map(([cat, amt]) => {
+                    const meta = getCategoryMeta(cat, 'expense');
+                    const pct = expense > 0 ? Math.round((amt / expense) * 100) : 0;
+                    return `
+                      <div class="row-between text-xs">
+                        <div class="row gap-1" style="min-width:0;">
+                          <span style="width:9px; height:9px; border-radius:50%; background:${meta.color}; flex-shrink:0;"></span>
+                          <span class="truncate">${cat}</span>
+                        </div>
+                        <span class="font-semibold text-sub">${pct}%</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `
+          }
+        </section>
+
+        <section class="card">
+          <div class="text-xs font-bold text-sub" style="margin-bottom:12px;">카테고리별 예산</div>
+          <div class="col gap-3">
+            ${EXPENSE_CATEGORIES.map(c => {
+              const spent = catTotals[c.id] || 0;
+              const bAmt = getBudgetAmount(c.id);
+              if (spent === 0 && bAmt === 0) return '';
+              const pct = bAmt > 0 ? Math.round((spent / bAmt) * 100) : 0;
+              return `
+                <div>
+                  <div class="row-between text-xs" style="margin-bottom:4px;">
+                    <span class="font-semibold">${c.icon} ${c.id}</span>
+                    <span class="text-sub"><strong>${formatKRW(spent)}</strong>${bAmt > 0 ? ` / ${formatKRW(bAmt)} (${pct}%)` : ''}</span>
+                  </div>
+                  ${bAmt > 0 ? `
+                    <div class="progress-track">
+                      <div class="progress-fill ${pct >= 100 ? 'danger' : pct >= 80 ? 'warn' : ''}" style="width:${Math.min(100, pct)}%"></div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('') || `<div class="text-center text-xs text-muted" style="padding:12px 0;">설정된 카테고리 예산이 없습니다</div>`}
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <span class="text-xs font-bold text-sub">최근 6개월 수입·지출 추이</span>
+            <div class="row gap-2 text-xs text-muted">
+              <span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--income);margin-right:3px;"></i>수입</span>
+              <span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--expense);margin-right:3px;"></i>지출</span>
+            </div>
+          </div>
+          ${buildTrendSVG(trend, maxVal)}
+        </section>
+      `;
+
+      container.querySelector('#btn-edit-budgets').onclick = openBudgetModal;
+    }
+
+    function buildDonutSVG(sortedCats, total) {
+      const r = 42, cx = 56, cy = 56, C = 2 * Math.PI * r;
+      let offset = 0;
+      const slices = sortedCats.map(([cat, amt]) => {
+        const meta = getCategoryMeta(cat, 'expense');
+        const dash = (total > 0 ? amt / total : 0) * C;
+        const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="transparent" stroke="${meta.color}" stroke-width="15" stroke-dasharray="${dash} ${C - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+        offset += dash;
+        return el;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 112 112" width="100%" height="100%">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="transparent" stroke="var(--bg-subtle)" stroke-width="15" />
+          ${slices}
+          <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="var(--text-main)" font-size="11" font-weight="700">${formatCompactKRW(total)}</text>
+        </svg>
+      `;
+    }
+
+    function buildTrendSVG(trend, maxVal) {
+      const W = 360, H = 130, barAreaH = 95, colW = W / trend.length;
+      const bars = trend.map((t, i) => {
+        const xBase = i * colW + colW / 2;
+        const incH = t.income > 0 ? Math.max(4, (t.income / maxVal) * barAreaH) : 2;
+        const expH = t.expense > 0 ? Math.max(4, (t.expense / maxVal) * barAreaH) : 2;
+        return `
+          <rect x="${xBase - 12}" y="${barAreaH - incH + 10}" width="10" height="${incH}" rx="3" fill="var(--income)" opacity="0.88" />
+          <rect x="${xBase + 2}" y="${barAreaH - expH + 10}" width="10" height="${expH}" rx="3" fill="var(--expense)" opacity="0.88" />
+          <text x="${xBase}" y="${H - 6}" text-anchor="middle" fill="var(--text-muted)" font-size="11">${t.label}</text>
+        `;
+      }).join('');
+      return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="130">${bars}</svg>`;
+    }
+
+    function openBudgetModal() {
+      const root = document.getElementById('modal-root');
+      const wrap = document.createElement('div');
+      wrap.className = 'modal-backdrop';
+      wrap.innerHTML = `
+        <div class="modal-sheet">
+          <div class="modal-header">
+            <span class="text-base font-bold">월 예산 설정</span>
+            <button id="close-bm" class="text-sub font-bold">✕</button>
+          </div>
+          <div class="modal-body">
+            <div>
+              <div class="text-xs font-semibold text-sub" style="margin-bottom:4px;">전체 월 예산</div>
+              <input data-bid="_TOTAL_" class="input" type="number" value="${getBudgetAmount('_TOTAL_') || ''}" placeholder="0" />
+            </div>
+            <div class="col gap-2" style="border-top:1px solid var(--border); padding-top:10px;">
+              ${EXPENSE_CATEGORIES.map(c => `
+                <div class="row-between gap-2">
+                  <span class="text-xs" style="width:92px;">${c.icon} ${c.id}</span>
+                  <input data-bid="${c.id}" class="input text-right" type="number" value="${getBudgetAmount(c.id) || ''}" placeholder="0" style="padding:8px 10px;" />
+                </div>
+              `).join('')}
+            </div>
+            <button id="save-bm" class="btn btn-primary btn-full">저장</button>
+          </div>
+        </div>
+      `;
+      root.appendChild(wrap);
+      wrap.querySelector('#close-bm').onclick = () => wrap.remove();
+      wrap.onclick = (e) => { if (e.target === wrap) wrap.remove(); };
+      wrap.querySelector('#save-bm').onclick = async () => {
+        for (const inp of wrap.querySelectorAll('[data-bid]')) {
+          await dbPut('budgets', { id: inp.dataset.bid, amount: Number(inp.value) || 0 });
+        }
+        await loadAllData();
+        wrap.remove();
+        render();
+        showToast('예산이 저장되었습니다.', 'success');
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 10. TAB 3: [자산] (INDEPENDENT ASSETS TAB)
+     * =========================================================================
+     */
+    function renderAssetsTab(container) {
+      const balances = computeAccountBalances();
+      let totalAssets = 0, totalLiabilities = 0;
+
+      state.accounts.forEach(acc => {
+        const bal = balances[acc.id] || 0;
+        if (acc.group === 'card') {
+          if (bal > 0) totalLiabilities += bal;
+          else totalAssets += Math.abs(bal);
+        } else {
+          totalAssets += bal;
+        }
+      });
+      const netWorth = totalAssets - totalLiabilities;
+
+      container.innerHTML = `
+        <section class="card" style="background:var(--accent); color:var(--accent-text-on); border-color:transparent;">
+          <div class="text-xs" style="opacity:0.82;">순자산</div>
+          <div class="text-xl font-bold" style="margin:4px 0 14px;">${formatKRW(netWorth)}</div>
+          <div class="grid-2" style="border-top:1px solid rgba(255,255,255,0.2); padding-top:10px;">
+            <div>
+              <div class="text-xs" style="opacity:0.78;">총자산</div>
+              <div class="text-sm font-bold">${formatKRW(totalAssets)}</div>
+            </div>
+            <div>
+              <div class="text-xs" style="opacity:0.78;">총부채 (카드결제예정)</div>
+              <div class="text-sm font-bold">${formatKRW(totalLiabilities)}</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="row-between" style="margin-bottom:12px;">
+            <span class="text-sm font-bold">계좌 · 카드 목록</span>
+            <button id="btn-add-acc" class="btn btn-soft btn-sm">+ 추가</button>
+          </div>
+          <div class="col gap-3">
+            ${Object.entries(ACCOUNT_GROUPS).map(([gKey, gMeta]) => {
+              const list = state.accounts.filter(a => a.group === gKey);
+              if (list.length === 0) return '';
+              return `
+                <div>
+                  <div class="text-xs font-semibold text-muted" style="margin-bottom:4px;">${gMeta.label}</div>
+                  <div class="tx-list">
+                    ${list.map(acc => {
+                      const bal = balances[acc.id] || 0;
+                      return `
+                        <div data-acc-id="${acc.id}" class="tx-item">
+                          <span class="text-sm font-semibold">${escapeHtml(acc.name)}</span>
+                          <span class="text-sm font-bold ${gKey === 'card' && bal > 0 ? 'text-expense' : ''}">${formatKRW(bal)}</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+
+      container.querySelector('#btn-add-acc').onclick = () => openAccountModal();
+      container.querySelectorAll('[data-acc-id]').forEach(el => {
+        el.onclick = () => {
+          const acc = state.accounts.find(a => a.id === el.dataset.accId);
+          if (acc) openAccountModal(acc);
+        };
+      });
+    }
+
+    function openAccountModal(editAcc = null) {
+      const root = document.getElementById('modal-root');
+      const wrap = document.createElement('div');
+      wrap.className = 'modal-backdrop';
+      wrap.innerHTML = `
+        <div class="modal-sheet">
+          <div class="modal-header">
+            <span class="text-base font-bold">${editAcc ? '계좌 수정' : '계좌 추가'}</span>
+            <button id="close-am" class="text-sub font-bold">✕</button>
+          </div>
+          <div class="modal-body">
+            <input id="am-name" class="input" type="text" value="${escapeHtml(editAcc?.name || '')}" placeholder="계좌 / 카드명" />
+            <select id="am-group" class="select">
+              ${Object.entries(ACCOUNT_GROUPS).map(([k, v]) => `<option value="${k}" ${editAcc?.group === k ? 'selected' : ''}>${v.label}</option>`).join('')}
+            </select>
+            <div>
+              <div class="text-xs text-sub" style="margin-bottom:4px;">초기 잔액 (신용카드는 미결제 금액)</div>
+              <input id="am-init" class="input" type="number" value="${editAcc ? editAcc.initialBalance : 0}" />
+            </div>
+            <div class="row gap-2">
+              ${editAcc ? `<button id="am-del" class="btn btn-danger-soft">삭제</button>` : ''}
+              <button id="am-save" class="btn btn-primary" style="flex:1;">저장</button>
+            </div>
+          </div>
+        </div>
+      `;
+      root.appendChild(wrap);
+      wrap.querySelector('#close-am').onclick = () => wrap.remove();
+      wrap.onclick = (e) => { if (e.target === wrap) wrap.remove(); };
+      const del = wrap.querySelector('#am-del');
+      if (del) {
+        del.onclick = () => {
+          showConfirmModal('계좌 삭제', '이 계좌를 삭제할까요?', async () => {
+            await dbDelete('accounts', editAcc.id);
+            await loadAllData();
+            wrap.remove();
+            render();
+            showToast('계좌가 삭제되었습니다.');
+          }, '삭제', true);
+        };
+      }
+      wrap.querySelector('#am-save').onclick = async () => {
+        const name = wrap.querySelector('#am-name').value.trim();
+        if (!name) return showToast('계좌 이름을 입력해 주세요.', 'error');
+        await dbPut('accounts', {
+          id: editAcc ? editAcc.id : uid(),
+          name,
+          group: wrap.querySelector('#am-group').value,
+          initialBalance: Number(wrap.querySelector('#am-init').value) || 0
+        });
+        await loadAllData();
+        wrap.remove();
+        render();
+        showToast('저장되었습니다.', 'success');
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 11. TAB 4: [고정비] (INDEPENDENT FIXED / SUBSCRIPTIONS / INSTALLMENTS)
+     * =========================================================================
+     */
+    function renderFixedTab(container) {
+      const totalFixed = state.fixedItems.reduce((s, f) => s + (Number(f.amount) || 0), 0);
+      const curMonthKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+
+      container.innerHTML = `
+        <section class="card">
+          <div class="row-between">
+            <div>
+              <div class="text-xs text-sub">이번 달 고정비 총액</div>
+              <div class="text-xl font-bold" style="margin-top:2px;">${formatKRW(totalFixed)}</div>
+            </div>
+            <button id="btn-add-fixed" class="btn btn-primary btn-sm">+ 항목 추가</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="text-sm font-bold" style="margin-bottom:10px;">고정비 · 구독 · 할부 (${state.fixedItems.length}건)</div>
+          ${state.fixedItems.length === 0
+            ? `<div class="text-center text-xs text-muted" style="padding:24px 0;">등록된 고정비가 없습니다</div>`
+            : `<div class="col gap-2">
+                ${state.fixedItems.map(item => {
+                  const diff = item.dayOfMonth - today.getDate();
+                  const isLogged = item.lastLoggedMonth === curMonthKey;
+                  const dDay = isLogged ? '기록됨' : diff === 0 ? 'D-Day' : diff > 0 ? `D-${diff}` : `D+${Math.abs(diff)}`;
+                  const bCls = isLogged ? 'ok' : (diff >= 0 && diff <= 3 ? 'warn' : '');
+                  return `
+                    <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:14px; padding:12px;" class="row-between">
+                      <div data-edit-fx="${item.id}" style="min-width:0; flex:1; cursor:pointer;">
+                        <div class="row gap-2" style="margin-bottom:3px;">
+                          <span class="badge ${bCls}">${dDay}</span>
+                          <span class="text-sm font-semibold truncate">${escapeHtml(item.name)}</span>
+                        </div>
+                        <div class="text-xs text-sub">
+                          매월 ${item.dayOfMonth}일 · <strong>${formatKRW(item.amount)}</strong>
+                          ${item.isInstallment ? ` · 할부 ${item.currentMonth}/${item.totalMonths}회` : ''}
+                        </div>
+                      </div>
+                      <button data-log-fx="${item.id}" class="btn btn-sm ${isLogged ? 'btn-soft' : 'btn-primary'}" style="flex-shrink:0;">
+                        ${isLogged ? '완료' : '내역에 기록'}
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>`
+          }
+        </section>
+      `;
+
+      container.querySelector('#btn-add-fixed').onclick = () => openFixedModal();
+      container.querySelectorAll('[data-edit-fx]').forEach(el => {
+        el.onclick = () => {
+          const item = state.fixedItems.find(f => f.id === el.dataset.editFx);
+          if (item) openFixedModal(item);
+        };
+      });
+      container.querySelectorAll('[data-log-fx]').forEach(btn => {
+        btn.onclick = async () => {
+          const item = state.fixedItems.find(f => f.id === btn.dataset.logFx);
+          if (!item) return;
+          const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(Math.min(28, item.dayOfMonth)).padStart(2, '0')}`;
+          await dbPut('transactions', {
+            id: uid(),
+            type: 'expense',
+            amount: Number(item.amount),
+            date: dateStr,
+            category: item.category || '구독·고정',
+            accountId: item.accountId || state.accounts[0]?.id || '',
+            toAccountId: '',
+            merchant: item.name,
+            memo: item.isInstallment ? `할부 ${item.currentMonth}/${item.totalMonths}회` : '고정비',
+            createdAt: Date.now()
+          });
+          item.lastLoggedMonth = curMonthKey;
+          if (item.isInstallment && item.currentMonth < item.totalMonths) {
+            item.currentMonth += 1;
+          }
+          await dbPut('fixedItems', item);
+          await loadAllData();
+          render();
+          showToast(`'${item.name}' 기록 완료`, 'success');
+        };
+      });
+    }
+
+    function openFixedModal(editItem = null) {
+      const root = document.getElementById('modal-root');
+      const wrap = document.createElement('div');
+      wrap.className = 'modal-backdrop';
+      wrap.innerHTML = `
+        <div class="modal-sheet">
+          <div class="modal-header">
+            <span class="text-base font-bold">${editItem ? '고정비 수정' : '고정비 추가'}</span>
+            <button id="close-fx" class="text-sub font-bold">✕</button>
+          </div>
+          <div class="modal-body">
+            <input id="fx-name" class="input" type="text" value="${escapeHtml(editItem?.name || '')}" placeholder="항목명 (예: 넷플릭스, 관리비)" />
+            <div class="grid-2">
+              <input id="fx-amt" class="input" type="number" value="${editItem?.amount || ''}" placeholder="월 금액" />
+              <input id="fx-day" class="input" type="number" min="1" max="31" value="${editItem?.dayOfMonth || ''}" placeholder="결제일 (1~31)" />
+            </div>
+            <div class="grid-2">
+              <select id="fx-cat" class="select">
+                ${EXPENSE_CATEGORIES.map(c => `<option value="${c.id}" ${editItem?.category === c.id ? 'selected' : ''}>${c.id}</option>`).join('')}
+              </select>
+              <select id="fx-acc" class="select">
+                ${state.accounts.map(a => `<option value="${a.id}" ${editItem?.accountId === a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+              </select>
+            </div>
+            <label class="row gap-2 text-xs font-medium">
+              <input id="fx-inst" type="checkbox" ${editItem?.isInstallment ? 'checked' : ''} />
+              <span>할부 항목</span>
+            </label>
+            <div id="fx-inst-box" class="grid-2 ${editItem?.isInstallment ? '' : 'hidden'}">
+              <input id="fx-cur" class="input" type="number" value="${editItem?.currentMonth || 1}" placeholder="현재 회차" />
+              <input id="fx-tot" class="input" type="number" value="${editItem?.totalMonths || 12}" placeholder="총 개월 수" />
+            </div>
+            <div class="row gap-2">
+              ${editItem ? `<button id="fx-del" class="btn btn-danger-soft">삭제</button>` : ''}
+              <button id="fx-save" class="btn btn-primary" style="flex:1;">저장</button>
+            </div>
+          </div>
+        </div>
+      `;
+      root.appendChild(wrap);
+      wrap.querySelector('#close-fx').onclick = () => wrap.remove();
+      wrap.onclick = (e) => { if (e.target === wrap) wrap.remove(); };
+      wrap.querySelector('#fx-inst').onchange = (e) => {
+        wrap.querySelector('#fx-inst-box').classList.toggle('hidden', !e.target.checked);
+      };
+      const delBtn = wrap.querySelector('#fx-del');
+      if (delBtn) {
+        delBtn.onclick = () => {
+          showConfirmModal('고정비 삭제', '이 항목을 삭제할까요?', async () => {
+            await dbDelete('fixedItems', editItem.id);
+            await loadAllData();
+            wrap.remove();
+            render();
+            showToast('삭제되었습니다.');
+          }, '삭제', true);
+        };
+      }
+      wrap.querySelector('#fx-save').onclick = async () => {
+        const name = wrap.querySelector('#fx-name').value.trim();
+        const amount = Number(wrap.querySelector('#fx-amt').value);
+        const dayOfMonth = Math.min(31, Math.max(1, Number(wrap.querySelector('#fx-day').value) || 1));
+        if (!name || !amount) return showToast('항목명과 금액을 입력해 주세요.', 'error');
+        const isInstallment = wrap.querySelector('#fx-inst').checked;
+        await dbPut('fixedItems', {
+          id: editItem ? editItem.id : uid(),
+          name,
+          amount,
+          dayOfMonth,
+          category: wrap.querySelector('#fx-cat').value,
+          accountId: wrap.querySelector('#fx-acc').value,
+          isInstallment,
+          currentMonth: isInstallment ? Number(wrap.querySelector('#fx-cur').value) || 1 : 0,
+          totalMonths: isInstallment ? Number(wrap.querySelector('#fx-tot').value) || 12 : 0,
+          lastLoggedMonth: editItem ? editItem.lastLoggedMonth : ''
+        });
+        await loadAllData();
+        wrap.remove();
+        render();
+        showToast('저장되었습니다.', 'success');
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 12. TAB 5: [설정] (THEMES, MENU VISIBILITY, PIN, CSV, BACKUP)
+     * =========================================================================
+     */
+    function renderSettingsTab(container) {
+      const hiddenMenus = state.settings.hiddenMenus || [];
+
+      container.innerHTML = `
+        <span class="text-base font-bold">설정</span>
+
+        <!-- Cover Title -->
+        <section class="card">
+          <div class="text-sm font-bold" style="margin-bottom:8px;">표지 제목</div>
+          <div class="row gap-2">
+            <input id="set-cover-title" class="input" type="text" value="${escapeHtml(state.settings.coverTitle || '가계부')}" placeholder="표지 제목 입력" />
+            <button id="btn-save-title" class="btn btn-primary btn-sm" style="flex-shrink:0; padding:10px 14px;">저장</button>
+          </div>
+        </section>
+
+        <!-- Theme Selector -->
+        <section class="card">
+          <div class="text-sm font-bold" style="margin-bottom:10px;">배경 색깔톤</div>
+          <div class="grid-2">
+            ${THEMES.map(t => `
+              <button data-theme-id="${t.id}" class="row gap-2" style="padding:10px; border-radius:12px; border:1.5px solid ${state.settings.theme === t.id ? 'var(--accent)' : 'var(--border)'}; background:${state.settings.theme === t.id ? 'var(--accent-soft)' : 'var(--bg-input)'};">
+                <span style="width:18px; height:18px; border-radius:50%; background:${t.bg}; border:2px solid ${t.accent}; flex-shrink:0;"></span>
+                <span class="text-xs font-semibold">${t.name}</span>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Menu Visibility Manager -->
+        <section class="card">
+          <div class="text-sm font-bold" style="margin-bottom:10px;">메뉴 표시 / 숨김</div>
+          <div class="col gap-2">
+            ${MENU_ITEMS.filter(m => m.hideable).map(m => {
+              const isVisible = !hiddenMenus.includes(m.id);
+              return `
+                <div class="row-between" style="padding:4px 0;">
+                  <span class="text-sm font-medium">${m.label}</span>
+                  <button data-toggle-menu="${m.id}" class="switch ${isVisible ? 'on' : ''}">
+                    <div class="switch-knob"></div>
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- 4-Digit PIN Lock -->
+        <section class="card">
+          <div class="row-between">
+            <div>
+              <div class="text-sm font-bold">4자리 PIN 잠금</div>
+              <div class="text-xs text-muted">실행 시 비밀번호 확인</div>
+            </div>
+            <button id="toggle-pin" class="switch ${state.settings.pinEnabled ? 'on' : ''}">
+              <div class="switch-knob"></div>
+            </button>
+          </div>
+        </section>
+
+        <!-- CSV Batch Upload -->
+        <section class="card">
+          <div class="text-sm font-bold" style="margin-bottom:8px;">CSV 일괄 업로드</div>
+          <input id="csv-up" type="file" accept=".csv,text/csv" class="hidden" />
+          <label for="csv-up" class="btn btn-outline btn-full">CSV 파일 선택 (날짜, 가맹점, 금액)</label>
+        </section>
+
+        <!-- Backup & Restore -->
+        <section class="card col gap-2">
+          <div class="text-sm font-bold" style="margin-bottom:4px;">데이터 백업</div>
+          <div class="grid-2">
+            <button id="btn-exp-json" class="btn btn-soft">JSON 백업</button>
+            <label class="btn btn-soft" style="cursor:pointer;">
+              JSON 복원
+              <input id="json-in" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+          <button id="btn-exp-csv" class="btn btn-outline btn-full">CSV로 내보내기</button>
+          <button id="btn-reset-all" class="btn btn-danger-soft btn-full">전체 데이터 초기화</button>
+        </section>
+      `;
+
+      // Cover Title save
+      container.querySelector('#btn-save-title').onclick = async () => {
+        const val = container.querySelector('#set-cover-title').value.trim() || '가계부';
+        state.settings.coverTitle = val;
+        await dbPut('settings', { key: 'coverTitle', value: val });
+        showToast('표지 제목이 저장되었습니다.', 'success');
+      };
+
+      // Theme switching
+      container.querySelectorAll('[data-theme-id]').forEach(btn => {
+        btn.onclick = async () => {
+          state.settings.theme = btn.dataset.themeId;
+          applyTheme(state.settings.theme);
+          await dbPut('settings', { key: 'theme', value: state.settings.theme });
+          render();
+        };
+      });
+
+      // Menu show/hide toggles
+      container.querySelectorAll('[data-toggle-menu]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.toggleMenu;
+          const set = new Set(state.settings.hiddenMenus || []);
+          if (set.has(id)) set.delete(id);
+          else set.add(id);
+          state.settings.hiddenMenus = Array.from(set);
+          await dbPut('settings', { key: 'hiddenMenus', value: state.settings.hiddenMenus });
+          render();
+        };
+      });
+
+      // PIN toggle
+      container.querySelector('#toggle-pin').onclick = async () => {
+        if (state.settings.pinEnabled) {
+          state.settings.pinEnabled = false;
+          state.settings.pinCode = '';
+          await dbPut('settings', { key: 'pinEnabled', value: false });
+          await dbPut('settings', { key: 'pinCode', value: '' });
+          render();
+          showToast('PIN 잠금이 해제되었습니다.');
+        } else {
+          openPinOverlay('setup', async (code) => {
+            state.settings.pinEnabled = true;
+            state.settings.pinCode = code;
+            await dbPut('settings', { key: 'pinEnabled', value: true });
+            await dbPut('settings', { key: 'pinCode', value: code });
+            render();
+            showToast('PIN이 설정되었습니다.', 'success');
+          });
+        }
+      };
+
+      // CSV Upload
+      container.querySelector('#csv-up').onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => openCsvPreviewModal(reader.result);
+        reader.readAsText(file, 'UTF-8');
+        e.target.value = '';
+      };
+
+      // JSON Export
+      container.querySelector('#btn-exp-json').onclick = () => {
+        const dump = {
+          exportedAt: new Date().toISOString(),
+          transactions: state.transactions,
+          accounts: state.accounts,
+          budgets: state.budgets,
+          fixedItems: state.fixedItems
+        };
+        downloadFile(JSON.stringify(dump, null, 2), `dambaek-backup-${formatDateISO(today)}.json`, 'application/json');
+        showToast('JSON 백업 완료', 'success');
+      };
+
+      // JSON Restore
+      container.querySelector('#json-in').onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (!Array.isArray(data.transactions) || !Array.isArray(data.accounts)) throw new Error();
+            await dbClear('transactions');
+            await dbClear('accounts');
+            await dbClear('budgets');
+            await dbClear('fixedItems');
+            for (const x of data.transactions) await dbPut('transactions', x);
+            for (const x of data.accounts) await dbPut('accounts', x);
+            for (const x of (data.budgets || [])) await dbPut('budgets', x);
+            for (const x of (data.fixedItems || [])) await dbPut('fixedItems', x);
+            await loadAllData();
+            render();
+            showToast('복원 완료', 'success');
+          } catch {
+            showToast('올바른 백업 파일이 아닙니다.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      };
+
+      // CSV Export
+      container.querySelector('#btn-exp-csv').onclick = () => {
+        const header = '날짜,유형,카테고리,가맹점,금액,계좌,메모';
+        const rows = state.transactions.map(t => {
+          const acc = state.accounts.find(a => a.id === t.accountId)?.name || '';
+          const esc = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+          return [t.date, t.type, t.category, esc(t.merchant), t.amount, esc(acc), esc(t.memo)].join(',');
+        });
+        downloadFile('\uFEFF' + [header, ...rows].join('\n'), `dambaek-ledger-${formatDateISO(today)}.csv`, 'text/csv;charset=utf-8');
+        showToast('CSV 내보내기 완료', 'success');
+      };
+
+      // Reset All
+      container.querySelector('#btn-reset-all').onclick = () => {
+        showConfirmModal('데이터 초기화', '모든 내역, 계좌, 예산, 고정비가 삭제됩니다.', async () => {
+          await dbClear('transactions');
+          await dbClear('accounts');
+          await dbClear('budgets');
+          await dbClear('fixedItems');
+          await dbPut('settings', { key: 'seeded', value: true });
+          await dbPut('accounts', { id: uid(), name: '기본 계좌', group: 'bank', initialBalance: 0 });
+          await loadAllData();
+          render();
+          showToast('초기화되었습니다.');
+        }, '초기화', true);
+      };
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function openCsvPreviewModal(csvText) {
+      const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const rows = [];
+      lines.forEach((line, idx) => {
+        const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+        if (idx === 0 && /날짜|일자|date|금액/i.test(line)) return;
+        if (cols.length < 3) return;
+        const rawDate = cols[0].replace(/[./]/g, '-');
+        const date = /^\d{4}-\d{1,2}-\d{1,2}$/.test(rawDate)
+          ? rawDate.split('-').map((p, i) => i === 0 ? p : p.padStart(2, '0')).join('-')
+          : formatDateISO(today);
+        const merchant = cols[1] || 'CSV 내역';
+        const amount = Math.abs(Number(cols[2].replace(/[^\d.-]/g, ''))) || 0;
+        if (amount <= 0) return;
+        rows.push({ checked: true, date, merchant, amount, category: guessCategory(merchant), accountId: state.accounts[0]?.id || '' });
+      });
+
+      if (rows.length === 0) return showToast('유효한 CSV 행이 없습니다.', 'error');
+
+      const root = document.getElementById('modal-root');
+      const wrap = document.createElement('div');
+      wrap.className = 'modal-backdrop';
+      wrap.innerHTML = `
+        <div class="modal-sheet">
+          <div class="modal-header">
+            <span class="text-base font-bold">CSV 미리보기 (${rows.length}건)</span>
+            <button id="close-csv" class="text-sub font-bold">✕</button>
+          </div>
+          <div class="modal-body">
+            ${rows.map((r, i) => `
+              <div class="row-between" style="padding:8px; background:var(--bg-input); border-radius:10px;">
+                <label class="row gap-2 text-xs" style="min-width:0;">
+                  <input type="checkbox" data-ci="${i}" checked />
+                  <div class="col" style="min-width:0;">
+                    <span class="font-semibold truncate">${escapeHtml(r.merchant)}</span>
+                    <span class="text-muted">${r.date} · ${r.category}</span>
+                  </div>
+                </label>
+                <span class="text-xs font-bold text-expense">${formatKRW(r.amount)}</span>
+              </div>
+            `).join('')}
+            <button id="imp-csv" class="btn btn-primary btn-full">선택 항목 일괄 저장</button>
+          </div>
+        </div>
+      `;
+      root.appendChild(wrap);
+      wrap.querySelector('#close-csv').onclick = () => wrap.remove();
+      wrap.querySelectorAll('[data-ci]').forEach(el => {
+        el.onchange = () => { rows[Number(el.dataset.ci)].checked = el.checked; };
+      });
+      wrap.querySelector('#imp-csv').onclick = async () => {
+        const selected = rows.filter(r => r.checked);
+        for (const r of selected) {
+          await dbPut('transactions', {
+            id: uid(), type: 'expense', amount: r.amount, date: r.date,
+            category: r.category, accountId: r.accountId, toAccountId: '',
+            merchant: r.merchant, memo: 'CSV 업로드', createdAt: Date.now()
+          });
+        }
+        await loadAllData();
+        wrap.remove();
+        render();
+        showToast(`${selected.length}건 저장 완료`, 'success');
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 13. 4-DIGIT PIN OVERLAY
+     * =========================================================================
+     */
+    function openPinOverlay(mode = 'unlock', onSuccess = null) {
+      const overlay = document.getElementById('pin-overlay');
+      const title = document.getElementById('pin-title');
+      const sub = document.getElementById('pin-subtitle');
+      const dots = overlay.querySelectorAll('.pin-dot');
+      const keypad = document.getElementById('pin-keypad');
+
+      let input = '';
+      title.textContent = mode === 'setup' ? '새 PIN 설정' : '비밀번호 입력';
+      sub.textContent = mode === 'setup' ? '4자리 숫자를 입력하세요' : '4자리 숫자를 입력해 주세요';
+
+      function syncDots() {
+        dots.forEach((d, i) => d.classList.toggle('filled', i < input.length));
+      }
+
+      const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', mode === 'setup' ? '취소' : '', '0', '⌫'];
+      keypad.innerHTML = keys.map(k => `<button data-k="${k}" class="pin-key ${k ? '' : 'empty'}">${k}</button>`).join('');
+
+      keypad.querySelectorAll('[data-k]').forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.k;
+          if (k === '취소') { overlay.classList.add('hidden'); return; }
+          if (k === '⌫') { input = input.slice(0, -1); syncDots(); return; }
+          if (input.length < 4 && /^\d$/.test(k)) {
+            input += k;
+            syncDots();
+            if (input.length === 4) {
+              setTimeout(() => {
+                if (mode === 'setup') {
+                  overlay.classList.add('hidden');
+                  if (onSuccess) onSuccess(input);
+                } else if (input === state.settings.pinCode) {
+                  overlay.classList.add('hidden');
+                } else {
+                  input = '';
+                  syncDots();
+                  sub.textContent = '비밀번호가 일치하지 않습니다';
+                }
+              }, 100);
+            }
+          }
+        };
+      });
+
+      syncDots();
+      overlay.classList.remove('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * 14. INITIALIZATION
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await openDB();
+        await seedInitialDataIfNeeded();
+        await loadAllData();
+        render();
+        if (state.settings.pinEnabled && state.settings.pinCode) {
+          openPinOverlay('unlock');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('초기화 중 오류가 발생했습니다.', 'error');
+      }
+    });
+  </script>
+</body>
+</html>
