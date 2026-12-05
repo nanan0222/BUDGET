@@ -3,15 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>가계부</title>
+  <title>담백 가계부</title>
 
-  <!-- PWA 매니페스트 및 앱 아이콘 설정 -->
+  <!-- PWA 매니페스트 및 앱 아이콘 설정 (icon.png 기준) -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#f5f1e8" id="meta-theme-color" />
-  <link rel="icon" type="image/png" href="icon.png" />
-  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="담백 가계부" />
 
   <style>
     /* =========================================================================
@@ -1525,7 +1527,7 @@
               </div>
             ` : ''}
 
-            <div class="${f.type === 'transfer' ? 'grid-2' : 'grid-2'}">
+            <div class="grid-2">
               <select id="q-acc" class="select">
                 ${state.accounts.map(a => `<option value="${a.id}" ${f.accountId === a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
               </select>
